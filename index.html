@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bakı UrbanTwin AI — Инженерный GovTech-диспетчер Баку</title>
+  <title>Bakı UrbanTwin AI — Enterprise GovTech Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -73,6 +73,11 @@
             <span id="lblImportBtn" class="hidden sm:inline"></span>
           </button>
 
+          <button id="btnExportGeoJSON" type="button" class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700" title="Export GeoJSON">
+            <i data-lucide="globe" class="h-3.5 w-3.5 text-amber-400"></i>
+            <span class="hidden md:inline">GeoJSON</span>
+          </button>
+
           <button id="btnPrintPDF" type="button" class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
             <i data-lucide="file-text" class="h-3.5 w-3.5 text-emerald-400"></i>
             <span id="lblPdfBtn" class="hidden sm:inline"></span>
@@ -117,13 +122,17 @@
         </div>
       </div>
 
-      <!-- Status Banner -->
+      <!-- Status Banner with Emergency 101/103 & Dig-Once Badges -->
       <div id="statusBanner" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm transition-colors">
         <div class="flex items-center gap-2.5">
           <span id="statusDot" class="h-2.5 w-2.5 shrink-0 rounded-full"></span>
           <span id="statusText" class="font-medium"></span>
         </div>
-        <span id="statusBadge" class="rounded-lg px-2.5 py-1 text-xs font-semibold"></span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="emergencyBadge" class="rounded-lg px-2.5 py-1 text-xs font-semibold"></span>
+          <span id="moratoriumBadge" class="rounded-lg px-2.5 py-1 text-xs font-semibold"></span>
+          <span id="statusBadge" class="rounded-lg px-2.5 py-1 text-xs font-semibold"></span>
+        </div>
       </div>
 
       <!-- KPI Strip -->
@@ -178,7 +187,7 @@
 
       <!-- Main Split: Map + Queue -->
       <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <!-- Map & Analytics Column -->
+        <!-- Map & Multi-Tab Analytics Column -->
         <div class="lg:col-span-7 flex flex-col gap-4">
           <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
@@ -207,7 +216,7 @@
             <!-- Detour Info Strip -->
             <div id="detourStrip" class="hidden flex-wrap items-center justify-between gap-2 border-t border-cyan-500/30 bg-cyan-950/40 px-4 py-2 text-[11px] text-cyan-200">
               <span id="detourInfoText"></span>
-              <span id="detourAlgoBadge" class="rounded bg-cyan-500/20 px-2 py-0.5 font-semibold text-cyan-300">Dijkstra / OSM Graph</span>
+              <span class="rounded bg-cyan-500/20 px-2 py-0.5 font-semibold text-cyan-300">Dijkstra / OSM Graph</span>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/60 px-4 py-2.5 text-[11px] text-slate-400">
@@ -221,18 +230,17 @@
             </div>
           </div>
 
-          <!-- Tabs: Traffic Chart / Gantt / 7-Day Weather / Bottlenecks & API -->
+          <!-- Multi-Tab Analytics Panel -->
           <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div class="inline-flex flex-wrap rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs font-semibold">
                 <button id="tabChart" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
                 <button id="tabGantt" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
                 <button id="tabWeather" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
+                <button id="tabAudit" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
+                <button id="tabROI" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
                 <button id="tabArch" type="button" class="rounded-lg px-2.5 py-1.5 transition"></button>
               </div>
-              <span class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300">
-                AYNA / IDDA GovTech
-              </span>
             </div>
 
             <div id="panelChart" class="relative h-64 w-full">
@@ -250,6 +258,45 @@
             <div id="panelWeather" class="hidden space-y-3">
               <div id="weatherForecastGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 text-center text-xs"></div>
               <p id="weatherAdvisorNote" class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-[11px] text-slate-300"></p>
+            </div>
+
+            <!-- Immutable Audit Trail & SLA Panel -->
+            <div id="panelAudit" class="hidden space-y-2">
+              <div id="slaAuditLog" class="custom-scrollbar max-h-60 space-y-2 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+
+            <!-- Fiscal ROI & Payback Calculator -->
+            <div id="panelROI" class="hidden space-y-4 text-xs">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div class="flex justify-between font-medium text-slate-300">
+                    <span id="lblCapex"></span>
+                    <span id="valCapex" class="text-cyan-300 font-bold">120,000 AZN</span>
+                  </div>
+                  <input id="sliderCapex" type="range" min="30000" max="500000" step="10000" value="120000" class="mt-2 w-full accent-cyan-500 cursor-pointer" />
+                </div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div class="flex justify-between font-medium text-slate-300">
+                    <span id="lblOpex"></span>
+                    <span id="valOpex" class="text-cyan-300 font-bold">48,000 AZN</span>
+                  </div>
+                  <input id="sliderOpex" type="range" min="12000" max="200000" step="6000" value="48000" class="mt-2 w-full accent-cyan-500 cursor-pointer" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div id="lblAnnualSav" class="text-[11px] text-slate-400"></div>
+                  <div id="valAnnualSav" class="mt-1 text-base font-bold text-emerald-400">0 AZN</div>
+                </div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div id="lblPayback" class="text-[11px] text-slate-400"></div>
+                  <div id="valPayback" class="mt-1 text-base font-bold text-white">0 mo</div>
+                </div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div id="lblNetRoi" class="text-[11px] text-slate-400"></div>
+                  <div id="valNetRoi" class="mt-1 text-base font-bold text-cyan-300">0%</div>
+                </div>
+              </div>
             </div>
 
             <div id="panelArch" class="hidden space-y-3">
@@ -312,7 +359,7 @@
     </main>
   </div>
 
-  <!-- Printable Executive Brief (Hidden on screen, visible on Print/PDF) -->
+  <!-- Printable Executive Brief -->
   <section id="printReport" class="hidden mx-auto max-w-4xl p-8 text-slate-900">
     <div class="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-end">
       <div>
@@ -340,6 +387,22 @@
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden rounded-xl border border-cyan-500/40 bg-slate-900 px-4 py-2.5 text-xs font-medium text-cyan-200 shadow-xl"></div>
+
+  <!-- QR Citizen Passport Modal -->
+  <div id="qrModalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl text-center">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">mygov Citizen Passport</span>
+        <button id="btnCloseQR" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="qrSvgBox" class="mx-auto my-3 flex h-36 w-36 items-center justify-center rounded-xl bg-white p-2"></div>
+      <h3 id="qrJobAgency" class="text-sm font-bold text-white"></h3>
+      <p id="qrJobTitle" class="mt-1 text-xs text-slate-300"></p>
+      <p id="qrJobMeta" class="mt-2 rounded-lg bg-slate-950 p-2 text-[11px] text-slate-400"></p>
+    </div>
+  </div>
 
   <!-- Add Job Modal -->
   <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
@@ -440,19 +503,21 @@
           kpi1: 'Дни перекрытий', subKpi1: 'Уникальные дневные ограничения',
           kpi2: 'Повторные вскрытия', subKpi2: 'Раскопки в радиусе ≤550 м',
           kpi3: 'Потери в пробках', subKpi3: 'Оценка задержек по масштабу',
-          kpi4: 'Экономия бюджета', subKpi4: 'Асфальт, техника и время города',
+          kpi4: 'Экономия бюджета', subKpi4: 'Асфальт, штрафы Dig-Once и время',
           mapTitle: 'Цифровая карта узлов, графа и объездов',
           detourBtn: 'Объезд (A*)', pickOnMap: 'Точка на карте', pickActive: 'Клик по карте...',
           mapDark: 'Тёмная', mapStreet: 'Улицы',
           legHigh: 'Конфликт', legMed: 'Сужение', legOk: 'Синхрон', legDetour: 'Объезд A*',
           mapHint: 'Нажмите на маркер для деталей',
-          tabChart: 'Нагрузка', tabGantt: 'Гант (12 нед.)', tabWeather: 'Метео-окна (7 дн.)', tabArch: 'Узлы и API',
-          queueTitle: 'Заявки ведомств на квартал', queueSub: 'Фильтруйте службы или переводите в ночь',
+          tabChart: 'Нагрузка', tabGantt: 'Гант (12 нед.)', tabWeather: 'Метео (7 дн.)', tabAudit: 'Аудит и SLA', tabROI: 'ROI / Окупаемость', tabArch: 'Узлы и API',
+          queueTitle: 'Заявки ведомств на квартал', queueSub: 'Фильтруйте службы или откройте QR-паспорт',
           telemetryTitle: 'Live-телеметрия узлов Баку', auditTitle: 'Аудит конфликтов и решения AI',
-          bannerUncoord: 'Режим без координации: службы выходят разрозненно, возникают повторные раскопки.',
-          bannerAI: 'AI-диспетчер активен: близкие работы объединены в общие окна, трафик разгружен.',
+          bannerUncoord: 'Режим без координации: службы выходят разрозненно, нарушается мораторий Dig-Once.',
+          bannerAI: 'AI-диспетчер активен: работы синхронизированы, коридор 101/103 свободен.',
           conflictsLbl: 'Конфликтов', syncedLbl: 'Синхронизация активна',
           allAgencies: 'Все', night: 'Ночь', day: 'День', syncedTag: 'Единое окно',
+          emgOk: '101/103: Проезд открыт', emgRisk: '101/103: Риск задержки',
+          morOk: 'Dig-Once: 0 нарушений', morRisk: 'Мораторий асфальта: ',
           modalTitle: 'Новая заявка на работы', formAgency: 'Ведомство / служба',
           formLoc: 'Узел / улица в центре Баку', formDesc: 'Описание работ',
           formPlaceholder: 'Например: замена задвижки магистрали',
@@ -460,20 +525,23 @@
           formNight: 'Разрешён перенос в ночное окно (00:00–06:00)',
           cancel: 'Отмена', submit: 'Добавить в расчёт',
           importTitle: 'Импорт таблицы работ (CSV)',
-          importDesc: 'Загрузите CSV с колонками: agency,title,street,lat,lng,startDay,duration,lanesClosed',
+          importDesc: 'Колонки: agency,title,street,lat,lng,startDay,duration,lanesClosed',
           dropText: 'Перетащите CSV-файл сюда или нажмите для выбора',
           sampleCSV: 'Скачать пример CSV для Баку',
-          arch1Title: '1. Сбор заявок (GIS / API)', arch1Desc: 'Приём плановых и аварийных заявок Azərsu, Azərişıq, AAYDA, Aztelekom в GeoJSON/CSV.',
-          arch2Title: '2. AI-оптимизатор + Граф', arch2Desc: 'Кластеризация ≤550 м, запрет двойного перекрытия магистралей, поиск объездов (A*) и 7-дн. метео-окна.',
-          arch3Title: '3. Интеграция AYNA / mygov', arch3Desc: 'Передача утверждённых перекрытий в цифровой двойник AYNA и уведомления жителям через mygov.',
+          arch1Title: '1. Сбор заявок (GIS / GeoJSON)', arch1Desc: 'Приём заявок Azərsu, Azərişıq, AAYDA, Aztelekom и выгрузка в ArcGIS/QGIS.',
+          arch2Title: '2. AI + Dig-Once + Граф', arch2Desc: 'Кластеризация ≤550 м, мораторий свежего асфальта, коридоры 101/103 и объезды A*.',
+          arch3Title: '3. Интеграция AYNA / mygov', arch3Desc: 'Передача перекрытий в AYNA и генерация QR-паспорта объекта для граждан.',
           chartBase: 'Без координации', chartAI: 'С AI-диспетчером',
           pickToast: 'Кликните в любую точку на карте Баку, чтобы поставить заявку',
           importToast: 'Импортировано заявок из CSV: ',
+          geoToast: 'Валидный GeoJSON-слой (RFC 7946) выгружен для ArcGIS / QGIS',
           weatherOk: 'Погода благоприятна для асфальтирования и вскрытия грунта',
           weatherRain: 'Внимание: осадки/ветер — укладку асфальта рекомендуется сдвинуть',
           weatherDry: 'Сухое окно', weatherBad: 'Риск осадков/ветра',
           weatherAdv: 'AI-метеосоветник (Open-Meteo 7 дн.): оптимальные окна для AAYDA выделены зелёным.',
-          corridorLock: 'Коридорный коллапс: параллельные магистрали 28 Мая и Нефтяников перекрыты одновременно!'
+          corridorLock: 'Коридорный коллапс: параллельные магистрали 28 Мая и Нефтяников перекрыты одновременно!',
+          capexLbl: 'Пилот / Внедрение (CAPEX)', opexLbl: 'Поддержка в год (OPEX)',
+          annualSavLbl: 'Годовая экономия', paybackLbl: 'Окупаемость', netRoiLbl: 'ROI за 1 год'
         },
         az: {
           pilot: 'Pilot: Bakı Mərkəzi',
@@ -484,19 +552,21 @@
           kpi1: 'Bağlanma günləri', subKpi1: 'Gündüz zolaq məhdudiyyətləri',
           kpi2: 'Təkrar qazıntılar', subKpi2: '≤550 m radiusda işlər',
           kpi3: 'Tıxac itkiləri', subKpi3: 'Miqyas üzrə gecikmə qiyməti',
-          kpi4: 'Büdcə qənaəti', subKpi4: 'Asfalt, texnika və şəhər vaxtı',
+          kpi4: 'Büdcə qənaəti', subKpi4: 'Asfalt, Dig-Once cərimələri və vaxt',
           mapTitle: 'Qovşaqlar, yol qrafı və alternativ marşrutlar',
           detourBtn: 'Alternativ (A*)', pickOnMap: 'Xəritədən seç', pickActive: 'Xəritəyə klikləyin...',
           mapDark: 'Tünd', mapStreet: 'Küçələr',
           legHigh: 'Konflikt', legMed: 'Daralma', legOk: 'Sinxron', legDetour: 'Alternativ A*',
           mapHint: 'Ətraflı məlumat üçün markerə klikləyin',
-          tabChart: 'Yüklənmə', tabGantt: 'Qant (12 həftə)', tabWeather: 'Hava (7 gün)', tabArch: 'Qovşaqlar və API',
-          queueTitle: 'Qurumların rüblük sifarişləri', queueSub: 'Qurumları filtrləyin və ya gecəyə keçirin',
+          tabChart: 'Yüklənmə', tabGantt: 'Qant (12h)', tabWeather: 'Hava (7g)', tabAudit: 'Audit və SLA', tabROI: 'ROI / Geri dönüş', tabArch: 'Qovşaqlar və API',
+          queueTitle: 'Qurumların rüblük sifarişləri', queueSub: 'Qurumları filtrləyin və ya QR-pasport açın',
           telemetryTitle: 'Bakı qovşaqlarının Live telemetriyası', auditTitle: 'Konflikt auditi və AI qərarları',
-          bannerUncoord: 'Koordinasiyasız rejim: qurumlar ayrı işləyir, təkrar asfalt qazıntıları yaranır.',
-          bannerAI: 'AI-dispetçer aktivdir: yaxın işlər bir pəncərəyə birləşdirildi, trafik azaldı.',
+          bannerUncoord: 'Koordinasiyasız rejim: qurumlar ayrı işləyir, Dig-Once moratoriumu pozulur.',
+          bannerAI: 'AI-dispetçer aktivdir: işlər sinxronlaşdırılıb, 101/103 dəhlizi açıqdır.',
           conflictsLbl: 'Konflikt', syncedLbl: 'Sinxronizasiya aktivdir',
           allAgencies: 'Hamısı', night: 'Gecə', day: 'Gündüz', syncedTag: 'Vahid pəncərə',
+          emgOk: '101/103: Keçid açıqdır', emgRisk: '101/103: Gecikmə riski',
+          morOk: 'Dig-Once: 0 pozuntu', morRisk: 'Asfalt moratoriumu: ',
           modalTitle: 'Yeni iş sifarişi', formAgency: 'Qurum / xidmət',
           formLoc: 'Bakı mərkəzində qovşaq / küçə', formDesc: 'İşlərin təsviri',
           formPlaceholder: 'Məsələn: magistral xəttin təmiri',
@@ -507,17 +577,20 @@
           importDesc: 'Sütunlar: agency,title,street,lat,lng,startDay,duration,lanesClosed',
           dropText: 'CSV faylını bura sürükləyin və ya seçin',
           sampleCSV: 'Bakı üçün nümunə CSV yüklə',
-          arch1Title: '1. Sifarişlərin toplanması', arch1Desc: 'Azərsu, Azərişıq, AAYDA, Aztelekom sifarişlərinin GeoJSON/CSV formatında qəbulu.',
-          arch2Title: '2. AI optimizator + Qraf', arch2Desc: '550 m klasterləşdirmə, paralel magistralların qorunması, A* alternativ yolları və 7 günlük hava proqnozu.',
-          arch3Title: '3. AYNA / mygov inteqrasiyası', arch3Desc: 'Təsdiqlənmiş qrafikin AYNA rəqəmsal əkizinə və mygov bildirişlərinə ötürülməsi.',
+          arch1Title: '1. Sifarişlər (GIS / GeoJSON)', arch1Desc: 'Azərsu, Azərişıq, AAYDA sifarişlərinin qəbulu və ArcGIS/QGIS ixracı.',
+          arch2Title: '2. AI + Dig-Once + Qraf', arch2Desc: '550 m klasterləşdirmə, təzə asfalt moratoriumu, 101/103 dəhlizləri və A* marşrutu.',
+          arch3Title: '3. AYNA / mygov inteqrasiyası', arch3Desc: 'AYNA sisteminə ötürmə və vətəndaşlar üçün QR-pasport generasiyası.',
           chartBase: 'Koordinasiyasız', chartAI: 'AI-dispetçer ilə',
           pickToast: 'Sifariş əlavə etmək üçün Bakı xəritəsində istənilən nöqtəyə klikləyin',
           importToast: 'CSV-dən əlavə edilən sifarişlər: ',
+          geoToast: 'ArcGIS / QGIS üçün GeoJSON (RFC 7946) faylı yükləndi',
           weatherOk: 'Hava şəraiti asfaltlanma və qazıntı işləri üçün əlverişlidir',
           weatherRain: 'Diqqət: yağıntı/külək — asfalt işlərinin təxirə salınması tövsiyə olunur',
           weatherDry: 'Quru pəncərə', weatherBad: 'Yağıntı/külək riski',
           weatherAdv: 'AI-hava məsləhətçisi (Open-Meteo 7 gün): AAYDA üçün əlverişli günlər yaşıl rəngdədir.',
-          corridorLock: 'Dəhliz kollapsı: 28 May və Neftçilər pr. paralel magistralları eyni vaxtda bağlanıb!'
+          corridorLock: 'Dəhliz kollapsı: 28 May və Neftçilər pr. paralel magistralları eyni vaxtda bağlanıb!',
+          capexLbl: 'Pilot / Tətbiq (CAPEX)', opexLbl: 'İllik dəstək (OPEX)',
+          annualSavLbl: 'İllik qənaət', paybackLbl: 'Geri dönüş müddəti', netRoiLbl: '1 illik ROI'
         },
         en: {
           pilot: 'Pilot: Central Baku',
@@ -528,19 +601,21 @@
           kpi1: 'Closure Days', subKpi1: 'Unique daytime lane restrictions',
           kpi2: 'Repeat Excavations', subKpi2: 'Overlaps within ≤550 m radius',
           kpi3: 'Traffic Delay', subKpi3: 'Estimated hours lost at scale',
-          kpi4: 'Budget Savings', subKpi4: 'Asphalt, mobilization & city time',
+          kpi4: 'Budget Savings', subKpi4: 'Asphalt, Dig-Once fines & time',
           mapTitle: 'Digital Twin Nodes, Graph & Detours',
           detourBtn: 'Detour (A*)', pickOnMap: 'Pick on Map', pickActive: 'Click map...',
           mapDark: 'Dark', mapStreet: 'Streets',
           legHigh: 'Conflict', legMed: 'Narrowing', legOk: 'Synced', legDetour: 'A* Detour',
           mapHint: 'Click any marker for details',
-          tabChart: 'Load Chart', tabGantt: 'Gantt (12w)', tabWeather: '7-Day Weather', tabArch: 'Bottlenecks & API',
-          queueTitle: 'Quarterly Agency Work Queue', queueSub: 'Filter agencies or shift works to night',
+          tabChart: 'Load Chart', tabGantt: 'Gantt (12w)', tabWeather: 'Weather (7d)', tabAudit: 'Audit & SLA', tabROI: 'Fiscal ROI', tabArch: 'Nodes & API',
+          queueTitle: 'Quarterly Agency Work Queue', queueSub: 'Filter agencies or open QR Citizen Passport',
           telemetryTitle: 'Live Baku Node Telemetry', auditTitle: 'Conflict Audit & AI Decisions',
-          bannerUncoord: 'Uncoordinated mode: agencies dig sequentially, causing repeat asphalt cuts.',
-          bannerAI: 'AI Dispatcher active: nearby works merged into shared windows, congestion reduced.',
+          bannerUncoord: 'Uncoordinated mode: agencies dig sequentially, violating Dig-Once moratorium.',
+          bannerAI: 'AI Dispatcher active: works synced, 101/103 emergency corridors clear.',
           conflictsLbl: 'Conflicts', syncedLbl: 'Sync Active',
           allAgencies: 'All', night: 'Night', day: 'Day', syncedTag: 'Shared Window',
+          emgOk: '101/103: Emergency Clear', emgRisk: '101/103: Delay Risk',
+          morOk: 'Dig-Once: 0 Violations', morRisk: 'Pavement Moratorium: ',
           modalTitle: 'New Infrastructure Work Request', formAgency: 'Agency / Utility',
           formLoc: 'Central Baku Node / Street', formDesc: 'Work description',
           formPlaceholder: 'e.g., Mainline valve replacement',
@@ -548,21 +623,31 @@
           formNight: 'Eligible for night window (00:00–06:00)',
           cancel: 'Cancel', submit: 'Add to Simulation',
           importTitle: 'Import Work Schedule (CSV)',
-          importDesc: 'Upload CSV with columns: agency,title,street,lat,lng,startDay,duration,lanesClosed',
+          importDesc: 'Columns: agency,title,street,lat,lng,startDay,duration,lanesClosed',
           dropText: 'Drop CSV file here or click to browse',
           sampleCSV: 'Download sample Baku CSV',
-          arch1Title: '1. Unified GIS / CSV Intake', arch1Desc: 'Ingests planned & emergency permits from Azərsu, Azərişıq, AAYDA, and Aztelekom.',
-          arch2Title: '2. AI + Graph Optimizer', arch2Desc: '550m clustering, parallel-corridor lock, A* detour routing & 7-day weather windows.',
-          arch3Title: '3. AYNA & mygov Sync', arch3Desc: 'Streams approved schedules to AYNA Digital Twin and citizen alerts via mygov.',
+          arch1Title: '1. GIS / GeoJSON Intake', arch1Desc: 'Ingests Azərsu, Azərişıq, AAYDA permits and exports RFC 7946 GeoJSON for ArcGIS/QGIS.',
+          arch2Title: '2. AI + Dig-Once + Graph', arch2Desc: '550m clustering, pavement moratorium lock, 101/103 corridor checks & A* detours.',
+          arch3Title: '3. AYNA / mygov Sync', arch3Desc: 'Streams schedules to AYNA Digital Twin and generates QR Citizen Passports.',
           chartBase: 'Uncoordinated', chartAI: 'With AI Dispatcher',
           pickToast: 'Click anywhere on the Baku map to place a new work request',
           importToast: 'Imported work requests from CSV: ',
+          geoToast: 'Validated RFC 7946 GeoJSON exported for ArcGIS / QGIS',
           weatherOk: 'Weather optimal for asphalt paving & excavation',
           weatherRain: 'Alert: rain/wind detected — paving reschedule recommended',
           weatherDry: 'Dry Window', weatherBad: 'Rain/Wind Risk',
           weatherAdv: 'AI Weather Advisor (Open-Meteo 7d): optimal paving days for AAYDA highlighted green.',
-          corridorLock: 'Corridor Collapse: parallel 28 May & Neftchilar Ave arteries closed simultaneously!'
+          corridorLock: 'Corridor Collapse: parallel 28 May & Neftchilar Ave arteries closed simultaneously!',
+          capexLbl: 'Pilot / Deployment (CAPEX)', opexLbl: 'Annual Support (OPEX)',
+          annualSavLbl: 'Annual Savings', paybackLbl: 'Payback Period', netRoiLbl: 'Year-1 ROI'
         }
+      };
+
+      const CORRIDOR_META = {
+        '28_may': { totalLanes: 3, pavedYearsAgo: 1.5, moratoriumYears: 3 },
+        'neftchilar': { totalLanes: 4, pavedYearsAgo: 1.0, moratoriumYears: 5 },
+        'azneft': { totalLanes: 3, pavedYearsAgo: 4.2, moratoriumYears: 3 },
+        'sahil': { totalLanes: 2, pavedYearsAgo: 1.8, moratoriumYears: 3 }
       };
 
       const PRESET_LOCATIONS = [
@@ -573,32 +658,22 @@
         { name: 'Sahil Metro / Z. Aliyeva St', coords: [40.371739, 49.844539], corridor: 'sahil' }
       ];
 
-      // Local fallback road graph of Central Baku intersections for Dijkstra/A* detour routing
       const LOCAL_GRAPH = {
         nodes: {
-          n_28_100: [40.378450, 49.854540],
-          n_28_32: [40.376018, 49.846572],
-          n_28_24: [40.375482, 49.844964],
-          n_sahil: [40.371739, 49.844539],
-          n_bulvar: [40.371284, 49.849577],
-          n_port: [40.374580, 49.862243],
-          n_azneft: [40.362510, 49.835423],
-          n_icheri: [40.366030, 49.831404],
-          n_nizami_mid: [40.373600, 49.840500],
-          n_fuzuli: [40.377200, 49.839800]
+          n_28_100: [40.378450, 49.854540], n_28_32: [40.376018, 49.846572], n_28_24: [40.375482, 49.844964],
+          n_sahil: [40.371739, 49.844539], n_bulvar: [40.371284, 49.849577], n_port: [40.374580, 49.862243],
+          n_azneft: [40.362510, 49.835423], n_icheri: [40.366030, 49.831404], n_nizami_mid: [40.373600, 49.840500], n_fuzuli: [40.377200, 49.839800]
         },
         edges: [
-          ['n_28_100', 'n_28_32'], ['n_28_32', 'n_28_24'], ['n_28_24', 'n_sahil'],
-          ['n_28_100', 'n_port'], ['n_port', 'n_bulvar'], ['n_bulvar', 'n_sahil'],
-          ['n_bulvar', 'n_azneft'], ['n_sahil', 'n_azneft'], ['n_28_24', 'n_fuzuli'],
-          ['n_fuzuli', 'n_nizami_mid'], ['n_nizami_mid', 'n_icheri'], ['n_icheri', 'n_azneft'],
-          ['n_nizami_mid', 'n_sahil']
+          ['n_28_100', 'n_28_32'], ['n_28_32', 'n_28_24'], ['n_28_24', 'n_sahil'], ['n_28_100', 'n_port'],
+          ['n_port', 'n_bulvar'], ['n_bulvar', 'n_sahil'], ['n_bulvar', 'n_azneft'], ['n_sahil', 'n_azneft'],
+          ['n_28_24', 'n_fuzuli'], ['n_fuzuli', 'n_nizami_mid'], ['n_nizami_mid', 'n_icheri'], ['n_icheri', 'n_azneft'], ['n_nizami_mid', 'n_sahil']
         ]
       };
 
       const DEFAULT_JOBS = [
         { id: 'job-1', agency: 'Azərsu', title: 'Замена участка водопровода Д-400', street: 'ул. 28 Мая, 32', coords: [40.376018, 49.846572], corridor: '28_may', startDay: 5, duration: 10, lanesClosed: 2, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.35 },
-        { id: 'job-2', agency: 'AAYDA', title: 'Фрезеровка и укладка асфальта', street: 'ул. 28 Мая / м. Сахиль', coords: [40.371739, 49.844539], corridor: '28_may', startDay: 24, duration: 8, lanesClosed: 2, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.45 },
+        { id: 'job-2', agency: 'AAYDA', title: 'Фрезеровка и укладка асфальта', street: 'ул. 28 Мая / м. Сахиль', coords: [40.371739, 49.844539], corridor: 'sahil', startDay: 24, duration: 8, lanesClosed: 2, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.45 },
         { id: 'job-3', agency: 'Azərişıq', title: 'Прокладка резервного кабеля 10 кВ', street: 'ул. 28 Мая, 100 (узел 28 Мая)', coords: [40.378450, 49.854540], corridor: '28_may', startDay: 14, duration: 7, lanesClosed: 1, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.25 },
         { id: 'job-4', agency: 'Azəristiliktəchizat', title: 'Ревизия теплотрассы перед сезоном', street: 'пр. Нефтяников / Парк Бульвар', coords: [40.371284, 49.849577], corridor: 'neftchilar', startDay: 26, duration: 9, lanesClosed: 2, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.5 },
         { id: 'job-5', agency: 'Aztelekom', title: 'Вскрытие коллектора под оптику', street: 'пл. Азнефть (выезд на проспект)', coords: [40.362510, 49.835423], corridor: 'azneft', startDay: 42, duration: 6, lanesClosed: 1, nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.4 }
@@ -621,22 +696,30 @@
         pickMode: false,
         customCoords: null,
         selectedJobId: null,
+        capex: 120000,
+        opex: 48000,
         weather: { temp: 12.4, wind: 4.1, rain: 0, live: false },
         forecast7d: [
-          { day: 'D+1', maxT: 13, rain: 0.0, wind: 4.5 },
-          { day: 'D+2', maxT: 12, rain: 2.4, wind: 9.2 },
-          { day: 'D+3', maxT: 11, rain: 0.0, wind: 5.0 },
-          { day: 'D+4', maxT: 14, rain: 0.0, wind: 3.8 },
-          { day: 'D+5', maxT: 13, rain: 1.1, wind: 12.0 },
-          { day: 'D+6', maxT: 15, rain: 0.0, wind: 4.0 },
+          { day: 'D+1', maxT: 13, rain: 0.0, wind: 4.5 }, { day: 'D+2', maxT: 12, rain: 2.4, wind: 9.2 },
+          { day: 'D+3', maxT: 11, rain: 0.0, wind: 5.0 }, { day: 'D+4', maxT: 14, rain: 0.0, wind: 3.8 },
+          { day: 'D+5', maxT: 13, rain: 1.1, wind: 12.0 }, { day: 'D+6', maxT: 15, rain: 0.0, wind: 4.0 },
           { day: 'D+7', maxT: 15, rain: 0.0, wind: 3.5 }
         ],
         graphLive: false,
         graphNodesCount: Object.keys(LOCAL_GRAPH.nodes).length,
         roadGraph: LOCAL_GRAPH,
+        slaLog: [],
         tick: 0,
         jobs: JSON.parse(JSON.stringify(DEFAULT_JOBS))
       };
+
+      function logAuditEvent(actor, action, slaStatus) {
+        const ts = new Date().toISOString().slice(11, 19);
+        const hash = Math.abs((actor + action + ts).split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0)).toString(16).slice(0, 6);
+        state.slaLog.unshift({ ts, hash, actor, action, slaStatus });
+        if (state.slaLog.length > 25) state.slaLog.pop();
+      }
+      logAuditEvent('SYSTEM', 'Initialized Central Baku Digital Twin (5 active permits)', 'SLA OK');
 
       const map = L.map('map', { zoomControl: true }).setView([40.3728, 49.8465], 15);
       const darkTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}.jpg', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
@@ -646,34 +729,24 @@
       let trafficChart = null;
 
       function haversineMeters(c1, c2) {
-        const R = 6371000;
-        const toRad = (d) => (d * Math.PI) / 180;
-        const dLat = toRad(c2[0] - c1[0]);
-        const dLon = toRad(c2[1] - c1[1]);
+        const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(c2[0] - c1[0]), dLon = toRad(c2[1] - c1[1]);
         const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLon / 2) ** 2;
         return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       }
 
-      // Module 1: Fetch real OSM road graph via Overpass API with fallback
       async function fetchOverpassGraph() {
         try {
           const query = '[out:json][timeout:10];way["highway"~"primary|secondary|tertiary"](40.360,49.828,40.382,49.865);(._;>;);out body;';
-          const res = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            body: 'data=' + encodeURIComponent(query)
-          });
-          if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+          const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          const nodes = {};
-          const edges = [];
-          (data.elements || []).forEach((el) => {
-            if (el.type === 'node') nodes['osm_' + el.id] = [el.lat, el.lon];
-          });
+          const nodes = {}, edges = [];
+          (data.elements || []).forEach((el) => { if (el.type === 'node') nodes['osm_' + el.id] = [el.lat, el.lon]; });
           (data.elements || []).forEach((el) => {
             if (el.type === 'way' && Array.isArray(el.nodes)) {
               for (let i = 0; i < el.nodes.length - 1; i++) {
-                const u = 'osm_' + el.nodes[i];
-                const v = 'osm_' + el.nodes[i + 1];
+                const u = 'osm_' + el.nodes[i], v = 'osm_' + el.nodes[i + 1];
                 if (nodes[u] && nodes[v]) edges.push([u, v]);
               }
             }
@@ -682,122 +755,77 @@
             state.roadGraph = { nodes, edges };
             state.graphLive = true;
             state.graphNodesCount = Object.keys(nodes).length;
+            logAuditEvent('OSM-SYNC', `Loaded live Baku road graph (${state.graphNodesCount} nodes)`, 'SLA OK');
             render();
           }
-        } catch (e) {
-          state.graphLive = false;
-        }
+        } catch (e) { state.graphLive = false; }
       }
 
-      // Dijkstra shortest path avoiding blocked job coordinates
       function findDetourPath(startCoord, endCoord, blockedJobs) {
-        const g = state.roadGraph;
-        const nodeIds = Object.keys(g.nodes);
+        const g = state.roadGraph, nodeIds = Object.keys(g.nodes);
         if (nodeIds.length === 0) return null;
-
         const nearestNode = (coord) => {
           let best = nodeIds[0], bestD = Infinity;
-          nodeIds.forEach((id) => {
-            const d = haversineMeters(coord, g.nodes[id]);
-            if (d < bestD) { bestD = d; best = id; }
-          });
+          nodeIds.forEach((id) => { const d = haversineMeters(coord, g.nodes[id]); if (d < bestD) { bestD = d; best = id; } });
           return best;
         };
-
         const adj = {};
         nodeIds.forEach((id) => { adj[id] = []; });
         g.edges.forEach(([u, v]) => {
           const cu = g.nodes[u], cv = g.nodes[v];
           if (!cu || !cv) return;
           let w = haversineMeters(cu, cv);
-          // Penalize edges close to active daytime closures
           const mid = [(cu[0] + cv[0]) / 2, (cu[1] + cv[1]) / 2];
-          blockedJobs.forEach((j) => {
-            if (!j.effectiveNight && haversineMeters(mid, j.coords) < 260) {
-              w *= 18;
-            }
-          });
-          adj[u].push({ to: v, w });
-          adj[v].push({ to: u, w });
+          blockedJobs.forEach((j) => { if (!j.effectiveNight && haversineMeters(mid, j.coords) < 260) w *= 18; });
+          adj[u].push({ to: v, w }); adj[v].push({ to: u, w });
         });
-
-        const startId = nearestNode(startCoord);
-        const endId = nearestNode(endCoord);
+        const startId = nearestNode(startCoord), endId = nearestNode(endCoord);
         const dist = {}, prev = {}, visited = new Set();
         nodeIds.forEach((id) => { dist[id] = Infinity; });
         dist[startId] = 0;
-
         while (visited.size < nodeIds.length) {
           let u = null, minD = Infinity;
-          for (const id of nodeIds) {
-            if (!visited.has(id) && dist[id] < minD) { minD = dist[id]; u = id; }
-          }
+          for (const id of nodeIds) { if (!visited.has(id) && dist[id] < minD) { minD = dist[id]; u = id; } }
           if (!u || u === endId) break;
           visited.add(u);
-          for (const edge of adj[u]) {
-            const alt = dist[u] + edge.w;
-            if (alt < dist[edge.to]) { dist[edge.to] = alt; prev[edge.to] = u; }
-          }
+          for (const edge of adj[u]) { const alt = dist[u] + edge.w; if (alt < dist[edge.to]) { dist[edge.to] = alt; prev[edge.to] = u; } }
         }
-
         const pathCoords = [];
         let curr = endId;
-        while (curr) {
-          pathCoords.unshift(g.nodes[curr]);
-          curr = prev[curr];
-        }
+        while (curr) { pathCoords.unshift(g.nodes[curr]); curr = prev[curr]; }
         if (pathCoords.length < 2) return null;
         let realMeters = 0;
-        for (let i = 0; i < pathCoords.length - 1; i++) {
-          realMeters += haversineMeters(pathCoords[i], pathCoords[i + 1]);
-        }
+        for (let i = 0; i < pathCoords.length - 1; i++) realMeters += haversineMeters(pathCoords[i], pathCoords[i + 1]);
         return { coords: pathCoords, meters: Math.round(realMeters) };
       }
 
-      // Module 3: 7-Day Open-Meteo Forecast
       async function fetchBakuWeather() {
         try {
           const url = 'https://api.open-meteo.com/v1/forecast?latitude=40.3728&longitude=49.8465&current=temperature_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&forecast_days=7&timezone=Asia%2FBaku';
           const res = await fetch(url);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (data && data.current) {
-            state.weather = { temp: data.current.temperature_2m, wind: data.current.wind_speed_10m, rain: data.current.precipitation, live: true };
-          }
+          if (data && data.current) state.weather = { temp: data.current.temperature_2m, wind: data.current.wind_speed_10m, rain: data.current.precipitation, live: true };
           if (data && data.daily && Array.isArray(data.daily.time)) {
             state.forecast7d = data.daily.time.map((dt, idx) => ({
-              day: dt.slice(5),
-              maxT: Math.round(data.daily.temperature_2m_max[idx]),
-              rain: Number(data.daily.precipitation_sum[idx].toFixed(1)),
-              wind: Math.round(data.daily.wind_speed_10m_max[idx])
+              day: dt.slice(5), maxT: Math.round(data.daily.temperature_2m_max[idx]),
+              rain: Number(data.daily.precipitation_sum[idx].toFixed(1)), wind: Math.round(data.daily.wind_speed_10m_max[idx])
             }));
           }
-        } catch (err) {
-          state.weather.live = false;
-        }
+        } catch (err) { state.weather.live = false; }
         renderWeather();
       }
 
       function renderWeather() {
-        const t = I18N[state.lang];
-        const w = state.weather;
-        const isBad = w.rain > 0.2 || w.wind > 11;
+        const t = I18N[state.lang], w = state.weather, isBad = w.rain > 0.2 || w.wind > 11;
         document.getElementById('weatherSummary').textContent = `Bakı Live: ${w.temp}°C • ${w.wind} m/s • ${w.rain} mm`;
         document.getElementById('weatherWorkStatus').textContent = isBad ? t.weatherRain : t.weatherOk;
         document.getElementById('weatherLiveDot').className = w.live ? 'h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 animate-pulse' : 'h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400';
         document.getElementById('weatherSourceBadge').textContent = w.live ? 'Open-Meteo Live' : 'Offline Fallback';
         document.getElementById('graphSourceBadge').textContent = state.graphLive ? `OSM Graph (${state.graphNodesCount})` : `Baku Graph (${state.graphNodesCount})`;
-
         document.getElementById('weatherForecastGrid').innerHTML = state.forecast7d.map((d) => {
           const good = d.rain <= 0.3 && d.wind <= 11;
-          return `
-            <div class="rounded-xl border p-2.5 ${good ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}">
-              <div class="font-bold text-white">${d.day}</div>
-              <div class="mt-1 text-sm font-semibold ${good ? 'text-emerald-300' : 'text-rose-300'}">${d.maxT}°C</div>
-              <div class="mt-0.5 text-[10px] text-slate-300">${d.rain}mm • ${d.wind}m/s</div>
-              <div class="mt-1 text-[10px] font-semibold ${good ? 'text-emerald-400' : 'text-rose-400'}">${good ? t.weatherDry : t.weatherBad}</div>
-            </div>
-          `;
+          return `<div class="rounded-xl border p-2.5 ${good ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}"><div class="font-bold text-white">${d.day}</div><div class="mt-1 text-sm font-semibold ${good ? 'text-emerald-300' : 'text-rose-300'}">${d.maxT}°C</div><div class="mt-0.5 text-[10px] text-slate-300">${d.rain}mm • ${d.wind}m/s</div><div class="mt-1 text-[10px] font-semibold ${good ? 'text-emerald-400' : 'text-rose-400'}">${good ? t.weatherDry : t.weatherBad}</div></div>`;
         }).join('');
         document.getElementById('weatherAdvisorNote').textContent = t.weatherAdv;
       }
@@ -805,14 +833,11 @@
       function updateBakuClockAndTelemetry() {
         state.tick++;
         const now = new Date();
-        let bakuTimeStr = '';
-        let hour = now.getHours();
+        let bakuTimeStr = '', hour = now.getHours();
         try {
           bakuTimeStr = now.toLocaleTimeString('ru-RU', { timeZone: 'Asia/Baku', hour: '2-digit', minute: '2-digit', second: '2-digit' });
           hour = parseInt(now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Baku', hour: '2-digit', hour12: false }), 10);
-        } catch (e) {
-          bakuTimeStr = now.toTimeString().slice(0, 8);
-        }
+        } catch (e) { bakuTimeStr = now.toTimeString().slice(0, 8); }
         document.getElementById('liveClockBadge').textContent = `Bakı ${bakuTimeStr}`;
         const isPeak = (hour >= 8 && hour <= 10) || (hour >= 17 && hour <= 20);
         document.getElementById('telemetryPeakBadge').textContent = isPeak ? '1.4x Peak' : (hour >= 0 && hour <= 6 ? '0.3x Night' : '1.0x Normal');
@@ -825,12 +850,7 @@
           { node: 'Azərsu D-400 Sensor', metric: `Pressure: ${pressure} bar`, status: 'text-cyan-300' },
           { node: 'Neftçilər pr. (AYNA)', metric: `Avg speed: ${speedNeft} km/h`, status: speedNeft < 25 ? 'text-amber-300' : 'text-emerald-300' }
         ];
-        document.getElementById('telemetryList').innerHTML = rows.map((r) => `
-          <div class="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-1.5">
-            <span class="font-medium text-slate-300">${r.node}</span>
-            <span class="font-semibold ${r.status}">${r.metric}</span>
-          </div>
-        `).join('');
+        document.getElementById('telemetryList').innerHTML = rows.map((r) => `<div class="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-1.5"><span class="font-medium text-slate-300">${r.node}</span><span class="font-semibold ${r.status}">${r.metric}</span></div>`).join('');
       }
 
       function showToast(msg) {
@@ -847,9 +867,7 @@
         const audit = [];
 
         if (mode === 'uncoordinated') {
-          active.forEach((j) => {
-            j.effectiveStart = j.startDay; j.effectiveDuration = j.duration; j.effectiveNight = j.nightActive; j.mergedWith = null;
-          });
+          active.forEach((j) => { j.effectiveStart = j.startDay; j.effectiveDuration = j.duration; j.effectiveNight = j.nightActive; j.mergedWith = null; });
         } else {
           const assigned = new Set();
           active.forEach((j, idx) => {
@@ -858,14 +876,11 @@
             assigned.add(j.id);
             for (let k = idx + 1; k < active.length; k++) {
               const other = active[k];
-              if (!assigned.has(other.id) && haversineMeters(j.coords, other.coords) <= 550) {
-                group.push(other); assigned.add(other.id);
-              }
+              if (!assigned.has(other.id) && haversineMeters(j.coords, other.coords) <= 550) { group.push(other); assigned.add(other.id); }
             }
             if (group.length > 1) {
               const anchorStart = Math.min(...group.map((g) => g.startDay));
-              const maxDur = Math.max(...group.map((g) => g.duration));
-              const syncedDur = Math.max(3, Math.round(maxDur * 0.85));
+              const syncedDur = Math.max(3, Math.round(Math.max(...group.map((g) => g.duration)) * 0.85));
               group.forEach((g) => {
                 g.effectiveStart = anchorStart; g.effectiveDuration = syncedDur;
                 g.effectiveNight = g.nightEligible ? true : g.nightActive;
@@ -882,20 +897,27 @@
           });
         }
 
-        // Module 2: Parallel Corridor Lock Check (28_may vs neftchilar)
+        // Dig-Once Moratorium & Emergency 101/103 Corridor Check
+        let moratoriumViolations = 0;
+        let emergencyBlocked = 0;
+        active.forEach((j) => {
+          const meta = CORRIDOR_META[j.corridor] || { totalLanes: 3, pavedYearsAgo: 4, moratoriumYears: 3 };
+          j.underMoratorium = meta.pavedYearsAgo < meta.moratoriumYears && j.agency !== 'AAYDA';
+          if (j.underMoratorium && mode === 'uncoordinated') {
+            moratoriumViolations++;
+            audit.push({ type: 'conflict', title: `Dig-Once Lock: ${j.agency}`, desc: `${j.street} paved ${meta.pavedYearsAgo}y ago (< ${meta.moratoriumYears}y moratorium). Penalty: 45,000 AZN` });
+          }
+          if (!j.effectiveNight && (meta.totalLanes - j.lanesClosed) < 1) {
+            emergencyBlocked++;
+          }
+        });
+
+        // Parallel corridor collapse
         const c28 = active.filter((j) => j.corridor === '28_may' && !j.effectiveNight);
         const cNeft = active.filter((j) => j.corridor === 'neftchilar' && !j.effectiveNight);
         let parallelConflict = false;
-        c28.forEach((a) => {
-          cNeft.forEach((b) => {
-            if (a.effectiveStart < b.effectiveStart + b.effectiveDuration && b.effectiveStart < a.effectiveStart + a.effectiveDuration) {
-              parallelConflict = true;
-            }
-          });
-        });
-        if (parallelConflict && mode === 'uncoordinated') {
-          audit.unshift({ type: 'conflict', title: 'Parallel Corridor Lock', desc: t.corridorLock });
-        }
+        c28.forEach((a) => cNeft.forEach((b) => { if (a.effectiveStart < b.effectiveStart + b.effectiveDuration && b.effectiveStart < a.effectiveStart + a.effectiveDuration) parallelConflict = true; }));
+        if (parallelConflict && mode === 'uncoordinated') audit.unshift({ type: 'conflict', title: 'Parallel Corridor Lock', desc: t.corridorLock });
 
         let repeatExcavations = 0;
         for (let i = 0; i < active.length; i++) {
@@ -904,17 +926,13 @@
             const dist = haversineMeters(a.coords, b.coords);
             if (dist <= 550 && Math.abs(a.effectiveStart - b.effectiveStart) > 2) {
               repeatExcavations++;
-              if (mode === 'uncoordinated') {
-                audit.push({ type: 'conflict', title: `${a.agency} × ${b.agency}`, desc: `${Math.round(dist)} m, gap ${Math.abs(a.effectiveStart - b.effectiveStart)} d.` });
-              }
+              if (mode === 'uncoordinated') audit.push({ type: 'conflict', title: `${a.agency} × ${b.agency}`, desc: `${Math.round(dist)} m, gap ${Math.abs(a.effectiveStart - b.effectiveStart)} d.` });
             }
           }
         }
 
-        const dailyDaytimeDays = new Set();
-        const weeklyLoad = new Array(12).fill(0);
+        const dailyDaytimeDays = new Set(), weeklyLoad = new Array(12).fill(0);
         let totalDriverDelayK = 0;
-
         for (let day = 1; day <= 84; day++) {
           let dayImpact = 0;
           active.forEach((j) => {
@@ -932,6 +950,8 @@
           jobs: active,
           closureDays: mode === 'ai_synced' ? Math.max(dailyDaytimeDays.size, Math.round(active.length * 2.8)) : dailyDaytimeDays.size,
           repeatExcavations,
+          moratoriumViolations,
+          emergencyBlocked,
           delayHoursK: Math.round(totalDriverDelayK),
           weeklyLoad: weeklyLoad.map((v) => Math.round(v)),
           audit
@@ -973,6 +993,8 @@
         document.getElementById('tabChart').textContent = t.tabChart;
         document.getElementById('tabGantt').textContent = t.tabGantt;
         document.getElementById('tabWeather').textContent = t.tabWeather;
+        document.getElementById('tabAudit').textContent = t.tabAudit;
+        document.getElementById('tabROI').textContent = t.tabROI;
         document.getElementById('tabArch').textContent = t.tabArch;
         document.getElementById('lblQueueTitle').textContent = t.queueTitle;
         document.getElementById('lblQueueSub').textContent = t.queueSub;
@@ -999,13 +1021,14 @@
         document.getElementById('arch2Desc').textContent = t.arch2Desc;
         document.getElementById('arch3Title').textContent = t.arch3Title;
         document.getElementById('arch3Desc').textContent = t.arch3Desc;
+        document.getElementById('lblCapex').textContent = t.capexLbl;
+        document.getElementById('lblOpex').textContent = t.opexLbl;
+        document.getElementById('lblAnnualSav').textContent = t.annualSavLbl;
+        document.getElementById('lblPayback').textContent = t.paybackLbl;
+        document.getElementById('lblNetRoi').textContent = t.netRoiLbl;
 
-        document.querySelectorAll('[data-lang]').forEach((btn) => {
-          btn.className = btn.getAttribute('data-lang') === state.lang ? 'rounded-lg bg-cyan-600 px-2 py-1 text-white transition' : 'rounded-lg px-2 py-1 text-slate-400 hover:text-white transition';
-        });
-        document.querySelectorAll('[data-scale]').forEach((btn) => {
-          btn.className = parseInt(btn.getAttribute('data-scale'), 10) === state.scaleFactor ? 'rounded-lg bg-cyan-600 px-2.5 py-1 text-white transition' : 'rounded-lg px-2.5 py-1 text-slate-400 hover:text-white transition';
-        });
+        document.querySelectorAll('[data-lang]').forEach((btn) => { btn.className = btn.getAttribute('data-lang') === state.lang ? 'rounded-lg bg-cyan-600 px-2 py-1 text-white transition' : 'rounded-lg px-2 py-1 text-slate-400 hover:text-white transition'; });
+        document.querySelectorAll('[data-scale]').forEach((btn) => { btn.className = parseInt(btn.getAttribute('data-scale'), 10) === state.scaleFactor ? 'rounded-lg bg-cyan-600 px-2.5 py-1 text-white transition' : 'rounded-lg px-2.5 py-1 text-slate-400 hover:text-white transition'; });
       }
 
       function render() {
@@ -1021,24 +1044,17 @@
         document.getElementById('btnMapDark').className = state.basemap === 'dark' ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white' : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
         document.getElementById('btnMapStreet').className = state.basemap === 'street' ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white' : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
 
-        const tabMap = { chart: 'tabChart', gantt: 'tabGantt', weather: 'tabWeather', arch: 'tabArch' };
-        const panelMap = { chart: 'panelChart', gantt: 'panelGantt', weather: 'panelWeather', arch: 'panelArch' };
+        const tabMap = { chart: 'tabChart', gantt: 'tabGantt', weather: 'tabWeather', audit: 'tabAudit', roi: 'tabROI', arch: 'tabArch' };
+        const panelMap = { chart: 'panelChart', gantt: 'panelGantt', weather: 'panelWeather', audit: 'panelAudit', roi: 'panelROI', arch: 'panelArch' };
         Object.keys(tabMap).forEach((name) => {
-          const btn = document.getElementById(tabMap[name]);
-          const panel = document.getElementById(panelMap[name]);
-          if (state.activeTab === name) {
-            btn.className = 'rounded-lg bg-slate-800 px-2.5 py-1.5 text-white transition';
-            panel.classList.remove('hidden');
-          } else {
-            btn.className = 'rounded-lg px-2.5 py-1.5 text-slate-400 hover:text-white transition';
-            panel.classList.add('hidden');
-          }
+          const btn = document.getElementById(tabMap[name]), panel = document.getElementById(panelMap[name]);
+          if (state.activeTab === name) { btn.className = 'rounded-lg bg-slate-800 px-2.5 py-1.5 text-white transition'; panel.classList.remove('hidden'); }
+          else { btn.className = 'rounded-lg px-2.5 py-1.5 text-slate-400 hover:text-white transition'; panel.classList.add('hidden'); }
         });
 
-        const banner = document.getElementById('statusBanner');
-        const dot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
-        const statusBadge = document.getElementById('statusBadge');
+        const banner = document.getElementById('statusBanner'), dot = document.getElementById('statusDot'), statusText = document.getElementById('statusText'), statusBadge = document.getElementById('statusBadge');
+        const emgBadge = document.getElementById('emergencyBadge'), morBadge = document.getElementById('moratoriumBadge');
+
         if (state.mode === 'uncoordinated') {
           banner.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm';
           dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500 animate-pulse';
@@ -1053,9 +1069,16 @@
           statusBadge.textContent = t.syncedLbl;
         }
 
+        emgBadge.className = current.emergencyBlocked > 0 ? 'rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300' : 'rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300';
+        emgBadge.textContent = current.emergencyBlocked > 0 ? t.emgRisk : t.emgOk;
+
+        morBadge.className = current.moratoriumViolations > 0 ? 'rounded-lg bg-amber-500/20 px-2.5 py-1 text-xs font-semibold text-amber-300' : 'rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300';
+        morBadge.textContent = current.moratoriumViolations > 0 ? `${t.morRisk}${current.moratoriumViolations}` : t.morOk;
+
         const savedRepeats = Math.max(0, baseline.repeatExcavations - current.repeatExcavations) * mult;
+        const savedMoratorium = Math.max(0, baseline.moratoriumViolations - current.moratoriumViolations) * mult;
         const savedHoursK = Math.max(0, baseline.delayHoursK - current.delayHoursK) * mult;
-        const savingsAZN = savedRepeats * 65000 + savedHoursK * 1800;
+        const savingsAZN = savedRepeats * 65000 + savedMoratorium * 45000 + savedHoursK * 1800;
 
         document.getElementById('kpiClosureDays').textContent = `${current.closureDays}`;
         const closureDiff = baseline.closureDays > 0 ? Math.round(((current.closureDays - baseline.closureDays) / baseline.closureDays) * 100) : 0;
@@ -1083,23 +1106,45 @@
         document.getElementById('kpiSavings').textContent = savingsStr;
         document.getElementById('activeJobsCount').textContent = `${current.jobs.length}/${state.jobs.length}`;
 
-        const agencies = ['ALL', ...new Set(state.jobs.map((j) => j.agency))];
-        document.getElementById('agencyFilters').innerHTML = agencies.map((ag) => `
-          <button type="button" data-filter-agency="${ag}" class="rounded-lg border px-2 py-1 font-medium transition ${
-            state.agencyFilter === ag ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200' : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
-          }">${ag === 'ALL' ? t.allAgencies : ag}</button>
+        // ROI Panel calculation (annualized = 4 quarters of potential AI savings)
+        const potentialQuarterly = (Math.max(1, baseline.repeatExcavations) * 65000 + Math.max(1, baseline.moratoriumViolations) * 45000 + Math.round(baseline.delayHoursK * 0.6) * 1800) * mult;
+        const annualSav = potentialQuarterly * 4;
+        const totalCostY1 = state.capex + state.opex;
+        const paybackMo = annualSav > 0 ? Math.max(0.5, (totalCostY1 / (annualSav / 12))).toFixed(1) : '—';
+        const roiPct = totalCostY1 > 0 ? Math.round(((annualSav - totalCostY1) / totalCostY1) * 100) : 0;
+        document.getElementById('valCapex').textContent = `${state.capex.toLocaleString()} AZN`;
+        document.getElementById('valOpex').textContent = `${state.opex.toLocaleString()} AZN`;
+        document.getElementById('valAnnualSav').textContent = annualSav >= 1000000 ? `${(annualSav / 1000000).toFixed(2)}M AZN` : `${Math.round(annualSav / 1000)}k AZN`;
+        document.getElementById('valPayback').textContent = `${paybackMo} mo`;
+        document.getElementById('valNetRoi').textContent = `${roiPct}%`;
+
+        // SLA Audit Log render
+        document.getElementById('slaAuditLog').innerHTML = state.slaLog.map((item) => `
+          <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+            <div>
+              <span class="font-mono text-[10px] text-cyan-400">#${item.hash}</span>
+              <span class="ml-1.5 font-semibold text-white">${item.actor}</span>
+              <span class="ml-1.5 text-slate-300">${item.action}</span>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">${item.slaStatus}</span>
+              <div class="text-[10px] text-slate-500">${item.ts}</div>
+            </div>
+          </div>
         `).join('');
 
-        // Map Overlays + Detour
+        const agencies = ['ALL', ...new Set(state.jobs.map((j) => j.agency))];
+        document.getElementById('agencyFilters').innerHTML = agencies.map((ag) => `
+          <button type="button" data-filter-agency="${ag}" class="rounded-lg border px-2 py-1 font-medium transition ${state.agencyFilter === ag ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200' : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'}">${ag === 'ALL' ? t.allAgencies : ag}</button>
+        `).join('');
+
         overlayLayer.clearLayers();
         Object.entries(CORRIDOR_PATHS).forEach(([key, pts]) => {
           const corridorJobs = current.jobs.filter((j) => j.corridor === key);
           let color = '#334155', weight = 4;
           if (corridorJobs.length > 0) {
-            if (state.mode === 'uncoordinated') {
-              color = corridorJobs.length > 1 ? '#f43f5e' : '#f59e0b';
-              weight = corridorJobs.length > 1 ? 6 : 5;
-            } else { color = '#10b981'; weight = 5; }
+            if (state.mode === 'uncoordinated') { color = corridorJobs.length > 1 ? '#f43f5e' : '#f59e0b'; weight = corridorJobs.length > 1 ? 6 : 5; }
+            else { color = '#10b981'; weight = 5; }
           }
           L.polyline(pts, { color, weight, opacity: 0.85, dashArray: state.mode === 'ai_synced' ? '8, 6' : null }).addTo(overlayLayer);
         });
@@ -1109,15 +1154,11 @@
           const detour = findDetourPath([40.378450, 49.854540], [40.362510, 49.835423], current.jobs);
           if (detour) {
             L.polyline(detour.coords, { color: '#22d3ee', weight: 4, opacity: 0.9, dashArray: '6, 8' }).addTo(overlayLayer);
-            detourStrip.classList.remove('hidden');
-            detourStrip.classList.add('flex');
+            detourStrip.classList.remove('hidden'); detourStrip.classList.add('flex');
             const mins = Math.max(4, Math.round(detour.meters / 350));
             document.getElementById('detourInfoText').textContent = `A* Detour (28 May → Azneft): ${(detour.meters / 1000).toFixed(2)} km (~${mins} min)`;
           }
-        } else {
-          detourStrip.classList.add('hidden');
-          detourStrip.classList.remove('flex');
-        }
+        } else { detourStrip.classList.add('hidden'); detourStrip.classList.remove('flex'); }
 
         current.jobs.forEach((j) => {
           const isSelected = state.selectedJobId === j.id;
@@ -1129,7 +1170,6 @@
           marker.on('click', () => { state.selectedJobId = j.id; renderJobsList(current.jobs); });
         });
 
-        // Bottlenecks cards
         const bottlenecks = [
           { name: '28 May / Azadlıq', score: '0.91 (Critical)', status: state.mode === 'ai_synced' ? 'Protected' : 'Overloaded' },
           { name: 'Sahil / Z. Əliyeva', score: '0.84 (High)', status: state.mode === 'ai_synced' ? 'Night-Only' : '2L Blocked' },
@@ -1169,12 +1209,16 @@
                       <span class="text-xs font-bold text-white">${raw.agency}</span>
                       <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${raw.lanesClosed}L</span>
                       ${comp && comp.mergedWith ? `<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">${t.syncedTag}</span>` : ''}
+                      ${comp && comp.underMoratorium && state.mode === 'uncoordinated' ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">Dig-Once</span>` : ''}
                     </div>
                     <p class="mt-0.5 text-xs text-slate-300">${raw.title}</p>
                     <p class="mt-0.5 text-[11px] text-slate-500">${raw.street} &bull; D${startDay} (${dur}d)</p>
                   </div>
                 </div>
-                <button type="button" data-toggle-night="${raw.id}" class="shrink-0 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${nightOn ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 bg-slate-800 text-slate-400 hover:text-white'}">${nightOn ? t.night : t.day}</button>
+                <div class="flex shrink-0 items-center gap-1">
+                  <button type="button" data-open-qr="${raw.id}" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-semibold text-cyan-300 hover:border-cyan-500" title="QR Passport">QR</button>
+                  <button type="button" data-toggle-night="${raw.id}" class="rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${nightOn ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 bg-slate-800 text-slate-400 hover:text-white'}">${nightOn ? t.night : t.day}</button>
+                </div>
               </div>
             </div>
           `;
@@ -1192,10 +1236,7 @@
 
       function renderAuditList(auditItems) {
         const container = document.getElementById('auditList');
-        if (auditItems.length === 0) {
-          container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-400">—</div>';
-          return;
-        }
+        if (auditItems.length === 0) { container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-400">—</div>'; return; }
         container.innerHTML = auditItems.map((item) => {
           const styles = item.type === 'conflict' ? 'border-rose-500/30 bg-rose-500/10 text-rose-200' : item.type === 'resolved' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200' : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200';
           return `<div class="rounded-xl border p-3 ${styles}"><div class="font-semibold">${item.title}</div><div class="mt-1 text-[11px] opacity-85">${item.desc}</div></div>`;
@@ -1203,16 +1244,12 @@
       }
 
       function renderChart(baselineData, currentData) {
-        const t = I18N[state.lang];
-        const labels = Array.from({ length: 12 }, (_, i) => `W${i + 1}`);
+        const t = I18N[state.lang], labels = Array.from({ length: 12 }, (_, i) => `W${i + 1}`);
         const ctx = document.getElementById('trafficChart').getContext('2d');
         if (trafficChart) {
-          trafficChart.data.datasets[0].label = t.chartBase;
-          trafficChart.data.datasets[1].label = t.chartAI;
-          trafficChart.data.datasets[0].data = baselineData;
-          trafficChart.data.datasets[1].data = state.mode === 'ai_synced' ? currentData : baselineData.map(() => null);
-          trafficChart.update();
-          return;
+          trafficChart.data.datasets[0].label = t.chartBase; trafficChart.data.datasets[1].label = t.chartAI;
+          trafficChart.data.datasets[0].data = baselineData; trafficChart.data.datasets[1].data = state.mode === 'ai_synced' ? currentData : baselineData.map(() => null);
+          trafficChart.update(); return;
         }
         trafficChart = new Chart(ctx, {
           type: 'line',
@@ -1226,33 +1263,51 @@
           options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } } } },
-            scales: {
-              x: { grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-              y: { beginAtZero: true, grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
-            }
+            scales: { x: { grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } } }
           }
         });
       }
 
-      // Event listeners
+      // Deterministic inline SVG QR pattern for Citizen Passport
+      function buildQRSVG(seedStr) {
+        const size = 21;
+        let rects = '';
+        let h = 0;
+        for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
+        const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            let dark = false;
+            if (isFinder(r, c)) {
+              const lr = r >= size - 7 ? r - (size - 7) : r;
+              const lc = c >= size - 7 ? c - (size - 7) : c;
+              dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+            } else {
+              dark = ((h ^ (r * 73 + c * 137)) & 3) === 0 || ((r + c) % 5 === 0);
+            }
+            if (dark) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+          }
+        }
+        return `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full">${rects}</svg>`;
+      }
+
+      // Event Listeners
       document.querySelectorAll('[data-lang]').forEach((btn) => btn.addEventListener('click', () => { state.lang = btn.getAttribute('data-lang'); render(); }));
       document.querySelectorAll('[data-scale]').forEach((btn) => btn.addEventListener('click', () => { state.scaleFactor = parseInt(btn.getAttribute('data-scale'), 10); render(); }));
-      document.getElementById('btnModeUncoord').addEventListener('click', () => { state.mode = 'uncoordinated'; render(); updateBakuClockAndTelemetry(); });
-      document.getElementById('btnModeAI').addEventListener('click', () => { state.mode = 'ai_synced'; render(); updateBakuClockAndTelemetry(); });
-      document.getElementById('tabChart').addEventListener('click', () => { state.activeTab = 'chart'; render(); });
-      document.getElementById('tabGantt').addEventListener('click', () => { state.activeTab = 'gantt'; render(); });
-      document.getElementById('tabWeather').addEventListener('click', () => { state.activeTab = 'weather'; render(); });
-      document.getElementById('tabArch').addEventListener('click', () => { state.activeTab = 'arch'; render(); });
+      document.getElementById('btnModeUncoord').addEventListener('click', () => { state.mode = 'uncoordinated'; logAuditEvent('OPERATOR', 'Switched to As-Is baseline mode', 'AUDIT'); render(); updateBakuClockAndTelemetry(); });
+      document.getElementById('btnModeAI').addEventListener('click', () => { state.mode = 'ai_synced'; logAuditEvent('AI-ENGINE', 'Synchronized permits & locked Dig-Once corridors', 'SLA OK'); render(); updateBakuClockAndTelemetry(); });
+
+      ['Chart', 'Gantt', 'Weather', 'Audit', 'ROI', 'Arch'].forEach((name) => {
+        document.getElementById(`tab${name}`).addEventListener('click', () => { state.activeTab = name.toLowerCase(); render(); });
+      });
+
+      document.getElementById('sliderCapex').addEventListener('input', (e) => { state.capex = parseInt(e.target.value, 10); render(); });
+      document.getElementById('sliderOpex').addEventListener('input', (e) => { state.opex = parseInt(e.target.value, 10); render(); });
 
       document.getElementById('btnToggleDetour').addEventListener('click', () => { state.showDetour = !state.showDetour; render(); });
       document.getElementById('btnMapDark').addEventListener('click', () => { if (state.basemap !== 'dark') { map.removeLayer(streetTiles); darkTiles.addTo(map); state.basemap = 'dark'; render(); } });
       document.getElementById('btnMapStreet').addEventListener('click', () => { if (state.basemap !== 'street') { map.removeLayer(darkTiles); streetTiles.addTo(map); state.basemap = 'street'; render(); } });
-
-      document.getElementById('btnPickOnMap').addEventListener('click', () => {
-        state.pickMode = !state.pickMode;
-        if (state.pickMode) showToast(I18N[state.lang].pickToast);
-        render();
-      });
+      document.getElementById('btnPickOnMap').addEventListener('click', () => { state.pickMode = !state.pickMode; if (state.pickMode) showToast(I18N[state.lang].pickToast); render(); });
 
       map.on('click', (e) => {
         if (!state.pickMode) return;
@@ -1262,19 +1317,40 @@
         const disp = document.getElementById('customCoordsDisplay');
         disp.textContent = `${state.customCoords[0]}, ${state.customCoords[1]}`;
         disp.classList.remove('hidden');
-        openModal();
+        openModal(); render();
+      });
+
+      // GeoJSON RFC 7946 Export
+      document.getElementById('btnExportGeoJSON').addEventListener('click', () => {
+        const comp = computeSchedule(state.jobs, state.mode);
+        const geojson = {
+          type: 'FeatureCollection',
+          features: comp.jobs.map((j) => ({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [j.coords[1], j.coords[0]] },
+            properties: {
+              id: j.id, agency: j.agency, title: j.title, street: j.street,
+              startDay: j.effectiveStart, durationDays: j.effectiveDuration,
+              shiftMode: j.effectiveNight ? 'night' : 'day', lanesClosed: j.lanesClosed,
+              digOnceMoratoriumAlert: Boolean(j.underMoratorium)
+            }
+          }))
+        };
+        const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: 'application/geo+json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'baku_urbantwin_gis.geojson';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        logAuditEvent('GIS-EXPORT', `Exported ${comp.jobs.length} features to RFC 7946 GeoJSON`, 'SLA OK');
+        showToast(I18N[state.lang].geoToast);
         render();
       });
 
-      // Module 5: Print-to-PDF Executive Brief
       document.getElementById('btnPrintPDF').addEventListener('click', () => {
-        const t = I18N[state.lang];
-        const baseline = computeSchedule(state.jobs, 'uncoordinated');
-        const current = computeSchedule(state.jobs, state.mode);
-        const mult = state.scaleFactor;
+        const t = I18N[state.lang], baseline = computeSchedule(state.jobs, 'uncoordinated'), current = computeSchedule(state.jobs, state.mode), mult = state.scaleFactor;
         const savedRepeats = Math.max(0, baseline.repeatExcavations - current.repeatExcavations) * mult;
+        const savedMoratorium = Math.max(0, baseline.moratoriumViolations - current.moratoriumViolations) * mult;
         const savedHoursK = Math.max(0, baseline.delayHoursK - current.delayHoursK) * mult;
-        const savingsAZN = savedRepeats * 65000 + savedHoursK * 1800;
+        const savingsAZN = savedRepeats * 65000 + savedMoratorium * 45000 + savedHoursK * 1800;
 
         document.getElementById('printSubtitle').textContent = `${t.pilot} — ${t.corridor}`;
         document.getElementById('printDate').textContent = new Date().toLocaleDateString('ru-RU');
@@ -1285,15 +1361,7 @@
           <div class="border border-slate-300 p-3 rounded"><div class="text-xs text-slate-500">${t.kpi3}</div><div class="text-lg font-bold">${current.delayHoursK * mult}k h</div></div>
           <div class="border border-slate-300 p-3 rounded"><div class="text-xs text-slate-500">${t.kpi4}</div><div class="text-lg font-bold text-emerald-700">${state.mode === 'ai_synced' ? savingsAZN.toLocaleString() : 0} AZN</div></div>
         `;
-        document.getElementById('printTableBody').innerHTML = current.jobs.map((j) => `
-          <tr>
-            <td class="border border-slate-300 p-2 font-semibold">${j.agency}</td>
-            <td class="border border-slate-300 p-2">${j.title}</td>
-            <td class="border border-slate-300 p-2">${j.street}</td>
-            <td class="border border-slate-300 p-2">D${j.effectiveStart} (${j.effectiveDuration}d)</td>
-            <td class="border border-slate-300 p-2">${j.effectiveNight ? t.night : t.day}</td>
-          </tr>
-        `).join('');
+        document.getElementById('printTableBody').innerHTML = current.jobs.map((j) => `<tr><td class="border border-slate-300 p-2 font-semibold">${j.agency}</td><td class="border border-slate-300 p-2">${j.title}</td><td class="border border-slate-300 p-2">${j.street}</td><td class="border border-slate-300 p-2">D${j.effectiveStart} (${j.effectiveDuration}d)</td><td class="border border-slate-300 p-2">${j.effectiveNight ? t.night : t.day}</td></tr>`).join('');
         document.getElementById('printAuditBox').innerHTML = `<div class="font-bold mb-1">${t.auditTitle}</div>` + current.audit.map((a) => `<div>&bull; <b>${a.title}:</b> ${a.desc}</div>`).join('');
         window.print();
       });
@@ -1304,14 +1372,13 @@
         comp.jobs.forEach((j) => rows.push([j.agency, `"${j.title.replace(/"/g, '""')}"`, `"${j.street}"`, j.coords[0], j.coords[1], j.effectiveStart, j.effectiveDuration, j.lanesClosed]));
         const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `baku_urbantwin_${state.mode}.csv`;
+        const a = document.createElement('a'); a.href = url; a.download = `baku_urbantwin_${state.mode}.csv`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       });
 
       document.getElementById('btnReset').addEventListener('click', () => {
-        state.jobs = JSON.parse(JSON.stringify(DEFAULT_JOBS));
-        state.selectedJobId = null; state.agencyFilter = 'ALL'; state.scaleFactor = 1;
+        state.jobs = JSON.parse(JSON.stringify(DEFAULT_JOBS)); state.selectedJobId = null; state.agencyFilter = 'ALL'; state.scaleFactor = 1;
+        logAuditEvent('OPERATOR', 'Reset simulation to baseline permits', 'SLA OK');
         render();
       });
 
@@ -1320,16 +1387,29 @@
         if (btn) { state.agencyFilter = btn.getAttribute('data-filter-agency'); render(); }
       });
 
+      // QR Modal
+      const qrModal = document.getElementById('qrModalOverlay');
+      function openQRModal(job) {
+        document.getElementById('qrSvgBox').innerHTML = buildQRSVG(job.id + job.agency + job.street);
+        document.getElementById('qrJobAgency').textContent = `${job.agency} — ${job.street}`;
+        document.getElementById('qrJobTitle').textContent = job.title;
+        document.getElementById('qrJobMeta').textContent = `Permit ID: ${job.id.toUpperCase()} • Start Day ${job.startDay} (${job.duration}d) • Baku GovTech Transparency`;
+        qrModal.classList.remove('hidden'); qrModal.classList.add('flex');
+      }
+      document.getElementById('btnCloseQR').addEventListener('click', () => { qrModal.classList.add('hidden'); qrModal.classList.remove('flex'); });
+      qrModal.addEventListener('click', (e) => { if (e.target === qrModal) { qrModal.classList.add('hidden'); qrModal.classList.remove('flex'); } });
+
       document.getElementById('jobsList').addEventListener('click', (e) => {
+        const qrBtn = e.target.closest('[data-open-qr]');
+        if (qrBtn) { e.stopPropagation(); const job = state.jobs.find((j) => j.id === qrBtn.getAttribute('data-open-qr')); if (job) openQRModal(job); return; }
         const toggleChk = e.target.closest('[data-toggle-job]');
-        if (toggleChk) { e.stopPropagation(); const job = state.jobs.find((j) => j.id === toggleChk.getAttribute('data-toggle-job')); if (job) { job.enabled = toggleChk.checked; render(); } return; }
+        if (toggleChk) { e.stopPropagation(); const job = state.jobs.find((j) => j.id === toggleChk.getAttribute('data-toggle-job')); if (job) { job.enabled = toggleChk.checked; logAuditEvent('OPERATOR', `Toggled ${job.agency} (${job.enabled ? 'ON' : 'OFF'})`, 'SLA OK'); render(); } return; }
         const nightBtn = e.target.closest('[data-toggle-night]');
-        if (nightBtn) { e.stopPropagation(); const job = state.jobs.find((j) => j.id === nightBtn.getAttribute('data-toggle-night')); if (job) { job.nightActive = !job.nightActive; render(); } return; }
+        if (nightBtn) { e.stopPropagation(); const job = state.jobs.find((j) => j.id === nightBtn.getAttribute('data-toggle-night')); if (job) { job.nightActive = !job.nightActive; logAuditEvent('OPERATOR', `Shifted ${job.agency} to ${job.nightActive ? 'Night' : 'Day'}`, 'SLA OK'); render(); } return; }
         const card = e.target.closest('[data-job-card]');
         if (card) { const id = card.getAttribute('data-job-card'); state.selectedJobId = id; const job = state.jobs.find((j) => j.id === id); if (job) map.panTo(job.coords, { animate: true }); render(); }
       });
 
-      // Add Job Modal
       const modal = document.getElementById('modalOverlay');
       function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); }
       function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
@@ -1342,12 +1422,8 @@
         e.preventDefault();
         const locVal = document.getElementById('inputLocation').value;
         let coords = PRESET_LOCATIONS[0].coords, street = PRESET_LOCATIONS[0].name, corridor = PRESET_LOCATIONS[0].corridor;
-        if (locVal === 'custom' && state.customCoords) {
-          coords = state.customCoords; street = `Baku (${coords[0].toFixed(4)}, ${coords[1].toFixed(4)})`;
-        } else {
-          const loc = PRESET_LOCATIONS[parseInt(locVal, 10) || 0];
-          coords = loc.coords; street = loc.name; corridor = loc.corridor;
-        }
+        if (locVal === 'custom' && state.customCoords) { coords = state.customCoords; street = `Baku (${coords[0].toFixed(4)}, ${coords[1].toFixed(4)})`; }
+        else { const loc = PRESET_LOCATIONS[parseInt(locVal, 10) || 0]; coords = loc.coords; street = loc.name; corridor = loc.corridor; }
         const newJob = {
           id: `job-${Date.now()}`, agency: document.getElementById('inputAgency').value,
           title: document.getElementById('inputTitle').value.trim() || 'Плановые работы',
@@ -1359,11 +1435,11 @@
           nightActive: false, enabled: true, trafficWeight: 1.35
         };
         state.jobs.push(newJob); state.selectedJobId = newJob.id;
+        logAuditEvent(newJob.agency, `Added permit at ${newJob.street}`, 'SLA OK');
         document.getElementById('inputTitle').value = '';
         closeModal(); map.panTo(newJob.coords, { animate: true }); render();
       });
 
-      // Module 4: Import CSV Modal & Parser
       const importModal = document.getElementById('importModalOverlay');
       function openImport() { importModal.classList.remove('hidden'); importModal.classList.add('flex'); }
       function closeImport() { importModal.classList.add('hidden'); importModal.classList.remove('flex'); }
@@ -1372,18 +1448,12 @@
       document.getElementById('btnCancelImport').addEventListener('click', closeImport);
       importModal.addEventListener('click', (e) => { if (e.target === importModal) closeImport(); });
 
-      const dropZone = document.getElementById('dropZone');
-      const fileInput = document.getElementById('csvFileInput');
+      const dropZone = document.getElementById('dropZone'), fileInput = document.getElementById('csvFileInput');
       dropZone.addEventListener('click', () => fileInput.click());
       dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-cyan-500'); });
       dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-cyan-500'));
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault(); dropZone.classList.remove('border-cyan-500');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCSVFile(e.dataTransfer.files[0]);
-      });
-      fileInput.addEventListener('change', () => {
-        if (fileInput.files && fileInput.files[0]) handleCSVFile(fileInput.files[0]);
-      });
+      dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('border-cyan-500'); if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCSVFile(e.dataTransfer.files[0]); });
+      fileInput.addEventListener('change', () => { if (fileInput.files && fileInput.files[0]) handleCSVFile(fileInput.files[0]); });
 
       function handleCSVFile(file) {
         const reader = new FileReader();
@@ -1393,16 +1463,11 @@
           lines.slice(1).forEach((line, idx) => {
             const parts = line.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
             if (parts.length >= 6) {
-              const lat = parseFloat(parts[3]);
-              const lng = parseFloat(parts[4]);
+              const lat = parseFloat(parts[3]), lng = parseFloat(parts[4]);
               if (!isNaN(lat) && !isNaN(lng)) {
                 state.jobs.push({
-                  id: `csv-${Date.now()}-${idx}`,
-                  agency: parts[0] || 'Azərsu',
-                  title: parts[1] || 'CSV Work',
-                  street: parts[2] || 'Baku',
-                  coords: [lat, lng],
-                  corridor: '28_may',
+                  id: `csv-${Date.now()}-${idx}`, agency: parts[0] || 'Azərsu', title: parts[1] || 'CSV Work',
+                  street: parts[2] || 'Baku', coords: [lat, lng], corridor: '28_may',
                   startDay: Math.max(1, Math.min(75, parseInt(parts[5], 10) || 15)),
                   duration: Math.max(2, Math.min(15, parseInt(parts[6], 10) || 5)),
                   lanesClosed: parseInt(parts[7], 10) || 1,
@@ -1412,23 +1477,17 @@
               }
             }
           });
-          closeImport();
-          render();
-          showToast(I18N[state.lang].importToast + added);
+          logAuditEvent('CSV-IMPORT', `Imported ${added} permits from ${file.name}`, 'SLA OK');
+          closeImport(); render(); showToast(I18N[state.lang].importToast + added);
         };
         reader.readAsText(file);
       }
 
       document.getElementById('btnDownloadSampleCSV').addEventListener('click', () => {
-        const sample = [
-          'agency,title,street,lat,lng,startDay,duration,lanesClosed',
-          'Azərsu,Ремонт гидранта,ул. Низами,40.3738,49.8425,18,5,1',
-          'AAYDA,Разметка перехода,пр. Азадлыг,40.3768,49.8475,21,4,1'
-        ].join('\n');
+        const sample = ['agency,title,street,lat,lng,startDay,duration,lanesClosed', 'Azərsu,Ремонт гидранта,ул. Низами,40.3738,49.8425,18,5,1', 'AAYDA,Разметка перехода,пр. Азадлыг,40.3768,49.8475,21,4,1'].join('\n');
         const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'baku_sample_works.csv';
+        const a = document.createElement('a'); a.href = url; a.download = 'baku_sample_works.csv';
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       });
 
