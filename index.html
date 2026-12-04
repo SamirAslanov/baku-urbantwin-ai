@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bakı UrbanTwin AI — Диспетчер инфраструктуры центра Баку</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .leaflet-container {
+      background: #0f172a;
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Command Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20">
+          <i data-lucide="cpu" class="h-5 w-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">Bakı UrbanTwin AI</h1>
+            <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+              Пилот: Центр Баку
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Коридор: 28 Мая — м. Сахиль — пр. Нефтяников — пл. Азнефть</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Simulation Mode Toggle -->
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1" role="group" aria-label="Режим моделирования">
+          <button id="btnModeUncoord" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">
+            Как сейчас
+          </button>
+          <button id="btnModeAI" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">
+            AI-диспетчер
+          </button>
+        </div>
+
+        <button id="btnOpenModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-cyan-500">
+          <i data-lucide="plus" class="h-4 w-4"></i>
+          <span>Добавить заявку</span>
+        </button>
+
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white" title="Сбросить к базовому сценарию">
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Сброс</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm transition-colors">
+      <div class="flex items-center gap-2.5">
+        <span id="statusDot" class="h-2.5 w-2.5 shrink-0 rounded-full"></span>
+        <span id="statusText" class="font-medium"></span>
+      </div>
+      <span id="statusBadge" class="rounded-lg px-2.5 py-1 text-xs font-semibold"></span>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Дни перекрытий (квартал)</span>
+          <i data-lucide="calendar-clock" class="h-4 w-4 text-slate-500"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiClosureDays" class="text-2xl font-bold text-white">0</span>
+          <span id="kpiClosureDelta" class="text-xs font-semibold"></span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Уникальные дни с сужением полос</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Повторные вскрытия</span>
+          <i data-lucide="layers" class="h-4 w-4 text-slate-500"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiRepeats" class="text-2xl font-bold text-white">0</span>
+          <span id="kpiRepeatsDelta" class="text-xs font-semibold"></span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Раскопки в одном радиусе (&le;500 м)</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Потери в пробках</span>
+          <i data-lucide="car" class="h-4 w-4 text-slate-500"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiDelayHours" class="text-2xl font-bold text-white">0</span>
+          <span id="kpiDelayDelta" class="text-xs font-semibold"></span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Оценка задержек по коридору</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Экономия бюджета</span>
+          <i data-lucide="banknote" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiSavings" class="text-2xl font-bold text-emerald-400">0 AZN</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Асфальт, техника и время города</p>
+      </div>
+    </section>
+
+    <!-- Main Split: Map + Queue -->
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Map Column -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map-pin" class="h-4 w-4 text-cyan-400"></i>
+              <h2 class="text-sm font-semibold text-white">Цифровая карта узлов и нагрузок</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
+                <button id="btnMapDark" type="button" class="rounded-md px-2.5 py-1 font-medium transition">Тёмная</button>
+                <button id="btnMapStreet" type="button" class="rounded-md px-2.5 py-1 font-medium transition">Улицы</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="map" style="height: 430px; width: 100%;" class="z-10"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/60 px-4 py-2.5 text-[11px] text-slate-400">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Высокий конфликт / пробка</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Умеренное сужение</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> Синхронизировано / ночь</span>
+            </div>
+            <span class="text-slate-500">Нажмите на маркер для деталей</span>
+          </div>
+        </div>
+
+        <!-- Traffic Load Chart -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Индекс задержек трафика (12 недель)</h2>
+              <p class="text-xs text-slate-400">Сравнение разрозненного графика ведомств и расписания AI-диспетчера</p>
+            </div>
+            <span class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300">
+              AYNA / Коридор Центр
+            </span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="trafficChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Agency Queue + AI Audit -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- Agency Work Queue -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Заявки ведомств на квартал</h2>
+              <p class="text-xs text-slate-400">Включайте участки или переводите работы в ночное окно</p>
+            </div>
+            <span id="activeJobsCount" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-cyan-300"></span>
+          </div>
+
+          <div id="jobsList" class="custom-scrollbar max-h-[380px] space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- AI Conflict Audit & Schedule Log -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex-1">
+          <div class="mb-3 flex items-center gap-2">
+            <i data-lucide="sparkles" class="h-4 w-4 text-cyan-400"></i>
+            <h2 class="text-sm font-semibold text-white">Аудит конфликтов и решения AI</h2>
+          </div>
+          <div id="auditList" class="custom-scrollbar max-h-[290px] space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Job Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Новая заявка на работы</h3>
+        <button id="btnCloseModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="addJobForm" class="space-y-3.5 text-xs">
+        <div>
+          <label for="inputAgency" class="mb-1 block font-medium text-slate-300">Ведомство / служба</label>
+          <select id="inputAgency" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
+            <option value="Azərsu">Azərsu (Водоснабжение)</option>
+            <option value="Azərişıq">Azərişıq (Электросети)</option>
+            <option value="Azəristiliktəchizat">Azəristiliktəchizat (Теплосети)</option>
+            <option value="AAYDA">AAYDA (Дороги и асфальт)</option>
+            <option value="Aztelekom">Aztelekom (Связь / оптика)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inputLocation" class="mb-1 block font-medium text-slate-300">Узел / улица в центре Баку</label>
+          <select id="inputLocation" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
+            <option value="0">ул. 28 Мая, 24 (пересечение с Бюльбюля)</option>
+            <option value="1">Port Baku / пр. Нефтяников</option>
+            <option value="2">м. Ичеришехер / ул. Истиглалият</option>
+            <option value="3">ул. 28 Мая, 32 (школа №23)</option>
+            <option value="4">м. Сахиль / ул. З. Алиевой</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inputTitle" class="mb-1 block font-medium text-slate-300">Описание работ</label>
+          <input id="inputTitle" type="text" required placeholder="Например: замена задвижки магистрали" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="inputStartDay" class="mb-1 block font-medium text-slate-300">Старт (день 1–75)</label>
+            <input id="inputStartDay" type="number" min="1" max="75" value="20" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="inputDuration" class="mb-1 block font-medium text-slate-300">Длительность (дн.)</label>
+            <input id="inputDuration" type="number" min="2" max="15" value="6" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="inputLanes" class="mb-1 block font-medium text-slate-300">Полос закрыто</label>
+            <select id="inputLanes" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
+              <option value="1">1 полоса</option>
+              <option value="2">2 полосы</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer">
+          <input id="inputNightEligible" type="checkbox" checked class="h-4 w-4 rounded border-slate-600 bg-slate-950 text-cyan-500 focus:ring-cyan-500" />
+          <span>Разрешён перенос в ночное окно (00:00–06:00)</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelModal" type="button" class="rounded-xl border border-slate-700 px-4 py-2 font-medium text-slate-300 hover:bg-slate-800">Отмена</button>
+          <button type="submit" class="rounded-xl bg-cyan-600 px-4 py-2 font-semibold text-white hover:bg-cyan-500">Добавить в расчёт</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PRESET_LOCATIONS = [
+        { name: 'ул. 28 Мая, 24', coords: [40.375482, 49.844964], corridor: '28_may' },
+        { name: 'Port Baku / пр. Нефтяников', coords: [40.374580, 49.862243], corridor: 'neftchilar' },
+        { name: 'м. Ичеришехер', coords: [40.366030, 49.831404], corridor: 'azneft' },
+        { name: 'ул. 28 Мая, 32', coords: [40.376018, 49.846572], corridor: '28_may' },
+        { name: 'м. Сахиль / ул. З. Алиевой', coords: [40.371739, 49.844539], corridor: 'sahil' }
+      ];
+
+      const DEFAULT_JOBS = [
+        {
+          id: 'job-1',
+          agency: 'Azərsu',
+          title: 'Замена участка водопровода Д-400',
+          street: 'ул. 28 Мая, 32',
+          coords: [40.376018, 49.846572],
+          corridor: '28_may',
+          startDay: 5,
+          duration: 10,
+          lanesClosed: 2,
+          nightEligible: true,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.35
+        },
+        {
+          id: 'job-2',
+          agency: 'AAYDA',
+          title: 'Фрезеровка и укладка асфальта',
+          street: 'ул. 28 Мая / м. Сахиль',
+          coords: [40.371739, 49.844539],
+          corridor: '28_may',
+          startDay: 24,
+          duration: 8,
+          lanesClosed: 2,
+          nightEligible: true,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.45
+        },
+        {
+          id: 'job-3',
+          agency: 'Azərişıq',
+          title: 'Прокладка резервного кабеля 10 кВ',
+          street: 'ул. 28 Мая, 100 (узел 28 Мая)',
+          coords: [40.378450, 49.854540],
+          corridor: '28_may',
+          startDay: 14,
+          duration: 7,
+          lanesClosed: 1,
+          nightEligible: true,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.25
+        },
+        {
+          id: 'job-4',
+          agency: 'Azəristiliktəchizat',
+          title: 'Ревизия теплотрассы перед сезоном',
+          street: 'пр. Нефтяников / Парк Бульвар',
+          coords: [40.371284, 49.849577],
+          corridor: 'neftchilar',
+          startDay: 36,
+          duration: 9,
+          lanesClosed: 2,
+          nightEligible: true,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.5
+        },
+        {
+          id: 'job-5',
+          agency: 'Aztelekom',
+          title: 'Вскрытие коллектора под оптику',
+          street: 'пл. Азнефть (выезд на проспект)',
+          coords: [40.362510, 49.835423],
+          corridor: 'azneft',
+          startDay: 42,
+          duration: 6,
+          lanesClosed: 1,
+          nightEligible: true,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.4
+        }
+      ];
+
+      const CORRIDOR_PATHS = {
+        '28_may': [
+          [40.378450, 49.854540],
+          [40.376018, 49.846572],
+          [40.375482, 49.844964],
+          [40.371739, 49.844539]
+        ],
+        'neftchilar': [
+          [40.374580, 49.862243],
+          [40.371284, 49.849577],
+          [40.362510, 49.835423]
+        ],
+        'azneft': [
+          [40.366030, 49.831404],
+          [40.362510, 49.835423]
+        ]
+      };
+
+      const state = {
+        mode: 'uncoordinated', // 'uncoordinated' | 'ai_synced'
+        basemap: 'dark', // 'dark' | 'street'
+        selectedJobId: null,
+        jobs: JSON.parse(JSON.stringify(DEFAULT_JOBS))
+      };
+
+      // Map setup
+      const map = L.map('map', { zoomControl: true }).setView([40.3728, 49.8465], 15);
+      const darkTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}.jpg', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+      const streetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}.jpg', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+      darkTiles.addTo(map);
+
+      const overlayLayer = L.layerGroup().addTo(map);
+      let trafficChart = null;
+
+      function haversineMeters(c1, c2) {
+        const R = 6371000;
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(c2[0] - c1[0]);
+        const dLon = toRad(c2[1] - c1[1]);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function computeSchedule(jobs, mode) {
+        const active = jobs.filter((j) => j.enabled).map((j) => ({ ...j }));
+        const clusters = [];
+        const audit = [];
+
+        if (mode === 'uncoordinated') {
+          active.forEach((j) => {
+            j.effectiveStart = j.startDay;
+            j.effectiveDuration = j.duration;
+            j.effectiveNight = j.nightActive;
+            j.mergedWith = null;
+          });
+        } else {
+          // AI synchronization: cluster spatially close jobs (<= 550m) into shared windows
+          const assigned = new Set();
+          active.forEach((j, idx) => {
+            if (assigned.has(j.id)) return;
+            const group = [j];
+            assigned.add(j.id);
+            for (let k = idx + 1; k < active.length; k++) {
+              const other = active[k];
+              if (!assigned.has(other.id) && haversineMeters(j.coords, other.coords) <= 550) {
+                group.push(other);
+                assigned.add(other.id);
+              }
+            }
+            if (group.length > 1) {
+              const anchorStart = Math.min(...group.map((g) => g.startDay));
+              const maxDur = Math.max(...group.map((g) => g.duration));
+              const syncedDur = Math.max(3, Math.round(maxDur * 0.85));
+              group.forEach((g) => {
+                g.effectiveStart = anchorStart;
+                g.effectiveDuration = syncedDur;
+                g.effectiveNight = g.nightEligible ? true : g.nightActive;
+                g.mergedWith = group.map((x) => x.agency).filter((a) => a !== g.agency);
+              });
+              clusters.push(group);
+              audit.push({
+                type: 'resolved',
+                title: `Единое окно: ${group.map((g) => g.agency).join(' + ')}`,
+                desc: `Работы на участке «${group[0].street}» объединены с ${anchorStart}-го дня (${syncedDur} дн.) в ночном режиме. Исключено повторное вскрытие асфальта.`
+              });
+            } else {
+              j.effectiveStart = j.startDay;
+              j.effectiveDuration = j.nightEligible ? Math.max(2, Math.round(j.duration * 0.8)) : j.duration;
+              j.effectiveNight = j.nightEligible ? true : j.nightActive;
+              j.mergedWith = null;
+              if (j.nightEligible) {
+                audit.push({
+                  type: 'night',
+                  title: `Ночное окно: ${j.agency} (${j.street})`,
+                  desc: `Перенос работ на 00:00–06:00 снизил дневную нагрузку на перекрёсток на 65%.`
+                });
+              }
+            }
+          });
+        }
+
+        // Detect conflicts for uncoordinated mode (or unmerged pairs)
+        let repeatExcavations = 0;
+        for (let i = 0; i < active.length; i++) {
+          for (let k = i + 1; k < active.length; k++) {
+            const a = active[i];
+            const b = active[k];
+            const dist = haversineMeters(a.coords, b.coords);
+            if (dist <= 550) {
+              const gap = Math.abs(a.effectiveStart - b.effectiveStart);
+              if (gap > 2) {
+                repeatExcavations++;
+                if (mode === 'uncoordinated') {
+                  audit.push({
+                    type: 'conflict',
+                    title: `Повторная раскопка: ${a.agency} и ${b.agency}`,
+                    desc: `Участки в ${Math.round(dist)} м друг от друга вскрываются с разрывом в ${gap} дн. Двойные затраты на асфальт и перекрытие.`
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // Daily load calculation across 84 days (12 weeks)
+        const dailyDaytimeDays = new Set();
+        const weeklyLoad = new Array(12).fill(0);
+        let totalDriverDelayK = 0;
+
+        for (let day = 1; day <= 84; day++) {
+          let dayImpact = 0;
+          active.forEach((j) => {
+            if (day >= j.effectiveStart && day < j.effectiveStart + j.effectiveDuration) {
+              const nightFactor = j.effectiveNight ? 0.32 : 1.0;
+              if (!j.effectiveNight) dailyDaytimeDays.add(day);
+              const impact = j.lanesClosed * j.trafficWeight * nightFactor * (j.mergedWith ? 0.72 : 1.0);
+              dayImpact += impact;
+            }
+          });
+          const weekIdx = Math.min(11, Math.floor((day - 1) / 7));
+          weeklyLoad[weekIdx] += dayImpact * 6.5;
+          totalDriverDelayK += dayImpact * 1.45;
+        }
+
+        return {
+          jobs: active,
+          closureDays: mode === 'ai_synced' ? Math.max(dailyDaytimeDays.size, Math.round(active.length * 2.8)) : dailyDaytimeDays.size,
+          repeatExcavations,
+          delayHoursK: Math.round(totalDriverDelayK),
+          weeklyLoad: weeklyLoad.map((v) => Math.round(v)),
+          audit
+        };
+      }
+
+      function formatAZN(num) {
+        if (num >= 1000) {
+          return `${Math.round(num / 1000)} тыс. AZN`;
+        }
+        return `${num} AZN`;
+      }
+
+      function render() {
+        const baseline = computeSchedule(state.jobs, 'uncoordinated');
+        const current = computeSchedule(state.jobs, state.mode);
+
+        // Mode buttons
+        const btnUncoord = document.getElementById('btnModeUncoord');
+        const btnAI = document.getElementById('btnModeAI');
+        if (state.mode === 'uncoordinated') {
+          btnUncoord.className = 'rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
+          btnAI.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
+        } else {
+          btnUncoord.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
+          btnAI.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
+        }
+
+        // Basemap buttons
+        const btnDark = document.getElementById('btnMapDark');
+        const btnStreet = document.getElementById('btnMapStreet');
+        btnDark.className = state.basemap === 'dark'
+          ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white'
+          : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
+        btnStreet.className = state.basemap === 'street'
+          ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white'
+          : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
+
+        // Banner
+        const banner = document.getElementById('statusBanner');
+        const dot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const statusBadge = document.getElementById('statusBadge');
+        if (state.mode === 'uncoordinated') {
+          banner.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm';
+          dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500 animate-pulse';
+          statusText.textContent = 'Режим без координации: службы выходят на участки разрозненно, возникают повторные раскопки.';
+          statusBadge.className = 'rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300';
+          statusBadge.textContent = `Конфликтов: ${current.repeatExcavations}`;
+        } else {
+          banner.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm';
+          dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400';
+          statusText.textContent = 'AI-диспетчер активен: близкие работы объединены в общие окна, трафик разгружен.';
+          statusBadge.className = 'rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300';
+          statusBadge.textContent = 'Синхронизация включена';
+        }
+
+        // KPIs
+        const savedRepeats = Math.max(0, baseline.repeatExcavations - current.repeatExcavations);
+        const savedHoursK = Math.max(0, baseline.delayHoursK - current.delayHoursK);
+        const savingsAZN = savedRepeats * 65000 + savedHoursK * 1800;
+
+        document.getElementById('kpiClosureDays').textContent = `${current.closureDays} дн.`;
+        const closureDiff = baseline.closureDays > 0 ? Math.round(((current.closureDays - baseline.closureDays) / baseline.closureDays) * 100) : 0;
+        const kpiClosureDelta = document.getElementById('kpiClosureDelta');
+        kpiClosureDelta.textContent = state.mode === 'ai_synced' && closureDiff < 0 ? `${closureDiff}%` : '';
+        kpiClosureDelta.className = 'text-xs font-semibold text-emerald-400';
+
+        document.getElementById('kpiRepeats').textContent = `${current.repeatExcavations}`;
+        const kpiRepeatsDelta = document.getElementById('kpiRepeatsDelta');
+        kpiRepeatsDelta.textContent = state.mode === 'ai_synced' && savedRepeats > 0 ? `(-${savedRepeats} убрано)` : '';
+        kpiRepeatsDelta.className = 'text-xs font-semibold text-emerald-400';
+
+        document.getElementById('kpiDelayHours').textContent = `${current.delayHoursK} тыс. ч`;
+        const delayDiff = baseline.delayHoursK > 0 ? Math.round(((current.delayHoursK - baseline.delayHoursK) / baseline.delayHoursK) * 100) : 0;
+        const kpiDelayDelta = document.getElementById('kpiDelayDelta');
+        kpiDelayDelta.textContent = state.mode === 'ai_synced' && delayDiff < 0 ? `${delayDiff}%` : '';
+        kpiDelayDelta.className = 'text-xs font-semibold text-emerald-400';
+
+        document.getElementById('kpiSavings').textContent = state.mode === 'ai_synced' ? formatAZN(savingsAZN) : '0 AZN';
+
+        // Active count
+        document.getElementById('activeJobsCount').textContent = `${current.jobs.length} из ${state.jobs.length} акт.`;
+
+        // Render Map Overlays
+        overlayLayer.clearLayers();
+        Object.entries(CORRIDOR_PATHS).forEach(([key, pts]) => {
+          const corridorJobs = current.jobs.filter((j) => j.corridor === key);
+          let color = '#334155';
+          let weight = 4;
+          if (corridorJobs.length > 0) {
+            if (state.mode === 'uncoordinated') {
+              color = corridorJobs.length > 1 ? '#f43f5e' : '#f59e0b';
+              weight = corridorJobs.length > 1 ? 6 : 5;
+            } else {
+              color = '#10b981';
+              weight = 5;
+            }
+          }
+          L.polyline(pts, { color, weight, opacity: 0.85, dashArray: state.mode === 'ai_synced' ? '8, 6' : null }).addTo(overlayLayer);
+        });
+
+        current.jobs.forEach((j) => {
+          const isSelected = state.selectedJobId === j.id;
+          let markerColor = '#f59e0b';
+          if (state.mode === 'uncoordinated' && !j.effectiveNight) {
+            markerColor = j.lanesClosed >= 2 ? '#f43f5e' : '#f59e0b';
+          } else {
+            markerColor = '#10b981';
+          }
+          const marker = L.circleMarker(j.coords, {
+            radius: isSelected ? 12 : 9,
+            color: '#ffffff',
+            weight: isSelected ? 3 : 2,
+            fillColor: markerColor,
+            fillOpacity: 0.95
+          }).addTo(overlayLayer);
+
+          marker.bindPopup(`
+            <div style="font-family: Inter, sans-serif; min-width: 190px; color: #0f172a;">
+              <div style="font-weight: 700; font-size: 13px; margin-bottom: 2px;">${j.agency}</div>
+              <div style="font-size: 12px; margin-bottom: 4px;">${j.title}</div>
+              <div style="font-size: 11px; color: #475569;">${j.street}</div>
+              <div style="font-size: 11px; margin-top: 6px; padding-top: 4px; border-top: 1px solid #e2e8f0;">
+                День старта: <b>${j.effectiveStart}</b> &bull; Срок: <b>${j.effectiveDuration} дн.</b><br/>
+                Режим: <b>${j.effectiveNight ? 'Ночное окно' : 'Дневной'}</b>
+              </div>
+            </div>
+          `);
+          marker.on('click', () => {
+            state.selectedJobId = j.id;
+            renderJobsList(current.jobs);
+          });
+        });
+
+        // Render Jobs List & Audit
+        renderJobsList(current.jobs);
+        renderAuditList(current.audit);
+        renderChart(baseline.weeklyLoad, current.weeklyLoad);
+      }
+
+      function renderJobsList(computedJobs) {
+        const mapById = new Map(computedJobs.map((j) => [j.id, j]));
+        const container = document.getElementById('jobsList');
+        container.innerHTML = state.jobs.map((raw) => {
+          const comp = mapById.get(raw.id);
+          const isSelected = state.selectedJobId === raw.id;
+          const nightOn = comp ? comp.effectiveNight : raw.nightActive;
+          const startDay = comp ? comp.effectiveStart : raw.startDay;
+          const dur = comp ? comp.effectiveDuration : raw.duration;
+
+          return `
+            <div data-job-card="${raw.id}" class="rounded-xl border p-3 transition cursor-pointer ${
+              !raw.enabled ? 'border-slate-800/60 bg-slate-950/40 opacity-55' :
+              isSelected ? 'border-cyan-500 bg-slate-800/90' : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+            }">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5">
+                  <input type="checkbox" data-toggle-job="${raw.id}" ${raw.enabled ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500 cursor-pointer" />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs font-bold text-white">${raw.agency}</span>
+                      <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${raw.lanesClosed} пол.</span>
+                      ${comp && comp.mergedWith ? `<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">Синхронизировано</span>` : ''}
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-300">${raw.title}</p>
+                    <p class="mt-0.5 text-[11px] text-slate-500">${raw.street} &bull; День ${startDay} (${dur} дн.)</p>
+                  </div>
+                </div>
+                <button type="button" data-toggle-night="${raw.id}" class="shrink-0 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
+                  nightOn
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    : 'border-slate-700 bg-slate-800 text-slate-400 hover:text-white'
+                }">
+                  ${nightOn ? 'Ночь' : 'День'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAuditList(auditItems) {
+        const container = document.getElementById('auditList');
+        if (auditItems.length === 0) {
+          container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-400">Активных конфликтов между выбранными работами не обнаружено.</div>';
+          return;
+        }
+        container.innerHTML = auditItems.map((item) => {
+          const styles = item.type === 'conflict'
+            ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+            : item.type === 'resolved'
+            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+            : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200';
+          return `
+            <div class="rounded-xl border p-3 ${styles}">
+              <div class="font-semibold">${item.title}</div>
+              <div class="mt-1 text-[11px] opacity-85">${item.desc}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderChart(baselineData, currentData) {
+        const labels = Array.from({ length: 12 }, (_, i) => `Нед. ${i + 1}`);
+        const ctx = document.getElementById('trafficChart').getContext('2d');
+        if (trafficChart) {
+          trafficChart.data.datasets[0].data = baselineData;
+          trafficChart.data.datasets[1].data = state.mode === 'ai_synced' ? currentData : baselineData.map(() => null);
+          trafficChart.update();
+          return;
+        }
+        trafficChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Без координации (база)',
+                data: baselineData,
+                borderColor: '#f43f5e',
+                backgroundColor: 'rgba(244, 63, 94, 0.12)',
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true
+              },
+              {
+                label: 'С AI-диспетчером',
+                data: state.mode === 'ai_synced' ? currentData : baselineData.map(() => null),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                ticks: { color: '#94a3b8', font: { size: 10 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                ticks: { color: '#94a3b8', font: { size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      // Event Listeners
+      document.getElementById('btnModeUncoord').addEventListener('click', () => {
+        state.mode = 'uncoordinated';
+        render();
+      });
+      document.getElementById('btnModeAI').addEventListener('click', () => {
+        state.mode = 'ai_synced';
+        render();
+      });
+
+      document.getElementById('btnMapDark').addEventListener('click', () => {
+        if (state.basemap !== 'dark') {
+          map.removeLayer(streetTiles);
+          darkTiles.addTo(map);
+          state.basemap = 'dark';
+          render();
+        }
+      });
+      document.getElementById('btnMapStreet').addEventListener('click', () => {
+        if (state.basemap !== 'street') {
+          map.removeLayer(darkTiles);
+          streetTiles.addTo(map);
+          state.basemap = 'street';
+          render();
+        }
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.jobs = JSON.parse(JSON.stringify(DEFAULT_JOBS));
+        state.selectedJobId = null;
+        render();
+      });
+
+      // Delegated events for jobs list
+      document.getElementById('jobsList').addEventListener('click', (e) => {
+        const toggleChk = e.target.closest('[data-toggle-job]');
+        if (toggleChk) {
+          e.stopPropagation();
+          const id = toggleChk.getAttribute('data-toggle-job');
+          const job = state.jobs.find((j) => j.id === id);
+          if (job) {
+            job.enabled = toggleChk.checked;
+            render();
+          }
+          return;
+        }
+        const nightBtn = e.target.closest('[data-toggle-night]');
+        if (nightBtn) {
+          e.stopPropagation();
+          const id = nightBtn.getAttribute('data-toggle-night');
+          const job = state.jobs.find((j) => j.id === id);
+          if (job) {
+            job.nightActive = !job.nightActive;
+            render();
+          }
+          return;
+        }
+        const card = e.target.closest('[data-job-card]');
+        if (card) {
+          const id = card.getAttribute('data-job-card');
+          state.selectedJobId = id;
+          const job = state.jobs.find((j) => j.id === id);
+          if (job) {
+            map.panTo(job.coords, { animate: true });
+          }
+          render();
+        }
+      });
+
+      // Modal logic
+      const modal = document.getElementById('modalOverlay');
+      function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      document.getElementById('btnOpenModal').addEventListener('click', openModal);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('addJobForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const locIdx = parseInt(document.getElementById('inputLocation').value, 10) || 0;
+        const loc = PRESET_LOCATIONS[locIdx];
+        const newJob = {
+          id: `job-${Date.now()}`,
+          agency: document.getElementById('inputAgency').value,
+          title: document.getElementById('inputTitle').value.trim() || 'Плановые работы',
+          street: loc.name,
+          coords: loc.coords,
+          corridor: loc.corridor,
+          startDay: Math.max(1, Math.min(75, parseInt(document.getElementById('inputStartDay').value, 10) || 20)),
+          duration: Math.max(2, Math.min(15, parseInt(document.getElementById('inputDuration').value, 10) || 6)),
+          lanesClosed: parseInt(document.getElementById('inputLanes').value, 10) || 1,
+          nightEligible: document.getElementById('inputNightEligible').checked,
+          nightActive: false,
+          enabled: true,
+          trafficWeight: 1.35
+        };
+        state.jobs.push(newJob);
+        state.selectedJobId = newJob.id;
+        document.getElementById('inputTitle').value = '';
+        closeModal();
+        map.panTo(newJob.coords, { animate: true });
+        render();
+      });
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
