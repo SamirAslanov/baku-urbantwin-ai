@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="az">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bakı UrbanTwin AI — Диспетчер инфраструктуры центра Баку</title>
+  <title>Bakı UrbanTwin AI — Инфраструктурный AI-диспетчер</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -33,6 +33,10 @@
       background: rgba(71, 85, 105, 0.7);
       border-radius: 9999px;
     }
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      header, .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -47,33 +51,38 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">Bakı UrbanTwin AI</h1>
-            <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
-              Пилот: Центр Баку
-            </span>
+            <span id="badgePilot" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300"></span>
           </div>
-          <p class="text-xs text-slate-400">Коридор: 28 Мая — м. Сахиль — пр. Нефтяников — пл. Азнефть</p>
+          <p id="subtitleCorridor" class="text-xs text-slate-400"></p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Simulation Mode Toggle -->
-        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1" role="group" aria-label="Режим моделирования">
-          <button id="btnModeUncoord" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">
-            Как сейчас
-          </button>
-          <button id="btnModeAI" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">
-            AI-диспетчер
-          </button>
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-[11px] font-semibold" role="group" aria-label="Language">
+          <button type="button" data-lang="az" class="rounded-lg px-2 py-1 transition">AZ</button>
+          <button type="button" data-lang="ru" class="rounded-lg px-2 py-1 transition">RU</button>
+          <button type="button" data-lang="en" class="rounded-lg px-2 py-1 transition">EN</button>
         </div>
 
-        <button id="btnOpenModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-cyan-500">
+        <!-- Simulation Mode Toggle -->
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1" role="group" aria-label="Simulation Mode">
+          <button id="btnModeUncoord" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"></button>
+          <button id="btnModeAI" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"></button>
+        </div>
+
+        <button id="btnOpenModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-cyan-500">
           <i data-lucide="plus" class="h-4 w-4"></i>
-          <span>Добавить заявку</span>
+          <span id="lblAddBtn"></span>
         </button>
 
-        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white" title="Сбросить к базовому сценарию">
+        <button id="btnExportCSV" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span id="lblExportBtn" class="hidden sm:inline"></span>
+        </button>
+
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white">
           <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Сброс</span>
         </button>
       </div>
     </div>
@@ -94,131 +103,165 @@
     <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
         <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Дни перекрытий (квартал)</span>
+          <span id="lblKpi1"></span>
           <i data-lucide="calendar-clock" class="h-4 w-4 text-slate-500"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiClosureDays" class="text-2xl font-bold text-white">0</span>
           <span id="kpiClosureDelta" class="text-xs font-semibold"></span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-500">Уникальные дни с сужением полос</p>
+        <p id="subKpi1" class="mt-1 text-[11px] text-slate-500"></p>
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
         <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Повторные вскрытия</span>
+          <span id="lblKpi2"></span>
           <i data-lucide="layers" class="h-4 w-4 text-slate-500"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiRepeats" class="text-2xl font-bold text-white">0</span>
           <span id="kpiRepeatsDelta" class="text-xs font-semibold"></span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-500">Раскопки в одном радиусе (&le;500 м)</p>
+        <p id="subKpi2" class="mt-1 text-[11px] text-slate-500"></p>
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
         <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Потери в пробках</span>
+          <span id="lblKpi3"></span>
           <i data-lucide="car" class="h-4 w-4 text-slate-500"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiDelayHours" class="text-2xl font-bold text-white">0</span>
           <span id="kpiDelayDelta" class="text-xs font-semibold"></span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-500">Оценка задержек по коридору</p>
+        <p id="subKpi3" class="mt-1 text-[11px] text-slate-500"></p>
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
         <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Экономия бюджета</span>
+          <span id="lblKpi4"></span>
           <i data-lucide="banknote" class="h-4 w-4 text-emerald-400"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiSavings" class="text-2xl font-bold text-emerald-400">0 AZN</span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-500">Асфальт, техника и время города</p>
+        <p id="subKpi4" class="mt-1 text-[11px] text-slate-500"></p>
       </div>
     </section>
 
     <!-- Main Split: Map + Queue -->
     <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <!-- Map Column -->
+      <!-- Map & Analytics Column -->
       <div class="lg:col-span-7 flex flex-col gap-4">
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
             <div class="flex items-center gap-2">
               <i data-lucide="map-pin" class="h-4 w-4 text-cyan-400"></i>
-              <h2 class="text-sm font-semibold text-white">Цифровая карта узлов и нагрузок</h2>
+              <h2 id="lblMapTitle" class="text-sm font-semibold text-white"></h2>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnPickOnMap" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-500">
+                <i data-lucide="crosshair" class="h-3.5 w-3.5 text-cyan-400"></i>
+                <span id="lblPickOnMap"></span>
+              </button>
               <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
-                <button id="btnMapDark" type="button" class="rounded-md px-2.5 py-1 font-medium transition">Тёмная</button>
-                <button id="btnMapStreet" type="button" class="rounded-md px-2.5 py-1 font-medium transition">Улицы</button>
+                <button id="btnMapDark" type="button" class="rounded-md px-2.5 py-1 font-medium transition"></button>
+                <button id="btnMapStreet" type="button" class="rounded-md px-2.5 py-1 font-medium transition"></button>
               </div>
             </div>
           </div>
 
-          <div id="map" style="height: 430px; width: 100%;" class="z-10"></div>
+          <div id="map" style="height: 420px; width: 100%;" class="z-10"></div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/60 px-4 py-2.5 text-[11px] text-slate-400">
             <div class="flex flex-wrap items-center gap-4">
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Высокий конфликт / пробка</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Умеренное сужение</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> Синхронизировано / ночь</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> <span id="lblLegHigh"></span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> <span id="lblLegMed"></span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> <span id="lblLegOk"></span></span>
             </div>
-            <span class="text-slate-500">Нажмите на маркер для деталей</span>
+            <span id="lblMapHint" class="text-slate-500"></span>
           </div>
         </div>
 
-        <!-- Traffic Load Chart -->
+        <!-- Tabs: Traffic Chart / Gantt Schedule / Architecture -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-semibold text-white">Индекс задержек трафика (12 недель)</h2>
-              <p class="text-xs text-slate-400">Сравнение разрозненного графика ведомств и расписания AI-диспетчера</p>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div class="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs font-semibold">
+              <button id="tabChart" type="button" class="rounded-lg px-3 py-1.5 transition"></button>
+              <button id="tabGantt" type="button" class="rounded-lg px-3 py-1.5 transition"></button>
+              <button id="tabArch" type="button" class="rounded-lg px-3 py-1.5 transition"></button>
             </div>
             <span class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300">
-              AYNA / Коридор Центр
+              AYNA / IDDA GovTech Ready
             </span>
           </div>
-          <div class="relative h-64 w-full">
+
+          <div id="panelChart" class="relative h-64 w-full">
             <canvas id="trafficChart"></canvas>
+          </div>
+
+          <div id="panelGantt" class="hidden space-y-2.5">
+            <div class="grid grid-cols-12 gap-1 text-center text-[10px] font-medium text-slate-500 pl-28">
+              <span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span>
+              <span>W7</span><span>W8</span><span>W9</span><span>W10</span><span>W11</span><span>W12</span>
+            </div>
+            <div id="ganttRows" class="space-y-2"></div>
+          </div>
+
+          <div id="panelArch" class="hidden grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold text-cyan-300" id="arch1Title"></div>
+              <p class="mt-1 text-[11px] text-slate-400" id="arch1Desc"></p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold text-emerald-300" id="arch2Title"></div>
+              <p class="mt-1 text-[11px] text-slate-400" id="arch2Desc"></p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold text-amber-300" id="arch3Title"></div>
+              <p class="mt-1 text-[11px] text-slate-400" id="arch3Desc"></p>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Right Column: Agency Queue + AI Audit -->
       <div class="lg:col-span-5 flex flex-col gap-4">
-        <!-- Agency Work Queue -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <div class="mb-3 flex items-center justify-between">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold text-white">Заявки ведомств на квартал</h2>
-              <p class="text-xs text-slate-400">Включайте участки или переводите работы в ночное окно</p>
+              <h2 id="lblQueueTitle" class="text-sm font-semibold text-white"></h2>
+              <p id="lblQueueSub" class="text-xs text-slate-400"></p>
             </div>
             <span id="activeJobsCount" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-cyan-300"></span>
           </div>
 
-          <div id="jobsList" class="custom-scrollbar max-h-[380px] space-y-2.5 overflow-y-auto pr-1"></div>
+          <!-- Agency Filter Chips -->
+          <div id="agencyFilters" class="mb-3 flex flex-wrap gap-1.5 text-[11px]"></div>
+
+          <div id="jobsList" class="custom-scrollbar max-h-[360px] space-y-2.5 overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- AI Conflict Audit & Schedule Log -->
+        <!-- AI Conflict Audit -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex-1">
           <div class="mb-3 flex items-center gap-2">
             <i data-lucide="sparkles" class="h-4 w-4 text-cyan-400"></i>
-            <h2 class="text-sm font-semibold text-white">Аудит конфликтов и решения AI</h2>
+            <h2 id="lblAuditTitle" class="text-sm font-semibold text-white"></h2>
           </div>
-          <div id="auditList" class="custom-scrollbar max-h-[290px] space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
+          <div id="auditList" class="custom-scrollbar max-h-[280px] space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden rounded-xl border border-cyan-500/40 bg-slate-900 px-4 py-2.5 text-xs font-medium text-cyan-200 shadow-xl"></div>
+
   <!-- Add Job Modal -->
   <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Новая заявка на работы</h3>
+        <h3 id="lblModalTitle" class="text-base font-bold text-white"></h3>
         <button id="btnCloseModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
@@ -226,58 +269,60 @@
 
       <form id="addJobForm" class="space-y-3.5 text-xs">
         <div>
-          <label for="inputAgency" class="mb-1 block font-medium text-slate-300">Ведомство / служба</label>
+          <label for="inputAgency" id="lblFormAgency" class="mb-1 block font-medium text-slate-300"></label>
           <select id="inputAgency" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
-            <option value="Azərsu">Azərsu (Водоснабжение)</option>
-            <option value="Azərişıq">Azərişıq (Электросети)</option>
-            <option value="Azəristiliktəchizat">Azəristiliktəchizat (Теплосети)</option>
-            <option value="AAYDA">AAYDA (Дороги и асфальт)</option>
-            <option value="Aztelekom">Aztelekom (Связь / оптика)</option>
+            <option value="Azərsu">Azərsu</option>
+            <option value="Azərişıq">Azərişıq</option>
+            <option value="Azəristiliktəchizat">Azəristiliktəchizat</option>
+            <option value="AAYDA">AAYDA</option>
+            <option value="Aztelekom">Aztelekom</option>
           </select>
         </div>
 
         <div>
-          <label for="inputLocation" class="mb-1 block font-medium text-slate-300">Узел / улица в центре Баку</label>
+          <label for="inputLocation" id="lblFormLoc" class="mb-1 block font-medium text-slate-300"></label>
           <select id="inputLocation" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
-            <option value="0">ул. 28 Мая, 24 (пересечение с Бюльбюля)</option>
-            <option value="1">Port Baku / пр. Нефтяников</option>
-            <option value="2">м. Ичеришехер / ул. Истиглалият</option>
-            <option value="3">ул. 28 Мая, 32 (школа №23)</option>
-            <option value="4">м. Сахиль / ул. З. Алиевой</option>
+            <option value="0">28 May St, 24</option>
+            <option value="1">Port Baku / Neftchilar Ave</option>
+            <option value="2">Icherisheher Metro</option>
+            <option value="3">28 May St, 32</option>
+            <option value="4">Sahil Metro / Z. Aliyeva St</option>
+            <option value="custom" id="optCustomCoords">Custom map point</option>
           </select>
+          <p id="customCoordsDisplay" class="mt-1 hidden text-[11px] text-cyan-400"></p>
         </div>
 
         <div>
-          <label for="inputTitle" class="mb-1 block font-medium text-slate-300">Описание работ</label>
-          <input id="inputTitle" type="text" required placeholder="Например: замена задвижки магистрали" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
+          <label for="inputTitle" id="lblFormDesc" class="mb-1 block font-medium text-slate-300"></label>
+          <input id="inputTitle" type="text" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label for="inputStartDay" class="mb-1 block font-medium text-slate-300">Старт (день 1–75)</label>
+            <label for="inputStartDay" id="lblFormStart" class="mb-1 block font-medium text-slate-300"></label>
             <input id="inputStartDay" type="number" min="1" max="75" value="20" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none" />
           </div>
           <div>
-            <label for="inputDuration" class="mb-1 block font-medium text-slate-300">Длительность (дн.)</label>
+            <label for="inputDuration" id="lblFormDur" class="mb-1 block font-medium text-slate-300"></label>
             <input id="inputDuration" type="number" min="2" max="15" value="6" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none" />
           </div>
           <div>
-            <label for="inputLanes" class="mb-1 block font-medium text-slate-300">Полос закрыто</label>
+            <label for="inputLanes" id="lblFormLanes" class="mb-1 block font-medium text-slate-300"></label>
             <select id="inputLanes" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 focus:border-cyan-500 focus:outline-none">
-              <option value="1">1 полоса</option>
-              <option value="2">2 полосы</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
             </select>
           </div>
         </div>
 
         <label class="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer">
           <input id="inputNightEligible" type="checkbox" checked class="h-4 w-4 rounded border-slate-600 bg-slate-950 text-cyan-500 focus:ring-cyan-500" />
-          <span>Разрешён перенос в ночное окно (00:00–06:00)</span>
+          <span id="lblFormNight"></span>
         </label>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button id="btnCancelModal" type="button" class="rounded-xl border border-slate-700 px-4 py-2 font-medium text-slate-300 hover:bg-slate-800">Отмена</button>
-          <button type="submit" class="rounded-xl bg-cyan-600 px-4 py-2 font-semibold text-white hover:bg-cyan-500">Добавить в расчёт</button>
+          <button id="btnCancelModal" type="button" class="rounded-xl border border-slate-700 px-4 py-2 font-medium text-slate-300 hover:bg-slate-800"></button>
+          <button id="btnSubmitModal" type="submit" class="rounded-xl bg-cyan-600 px-4 py-2 font-semibold text-white hover:bg-cyan-500"></button>
         </div>
       </form>
     </div>
@@ -285,131 +330,276 @@
 
   <script>
     (function () {
+      const I18N = {
+        ru: {
+          pilot: 'Пилот: Центр Баку',
+          corridor: 'Коридор: 28 Мая — м. Сахиль — пр. Нефтяников — пл. Азнефть',
+          modeUncoord: 'Как сейчас',
+          modeAI: 'AI-диспетчер',
+          addBtn: 'Добавить',
+          exportBtn: 'Экспорт CSV',
+          kpi1: 'Дни перекрытий',
+          subKpi1: 'Уникальные дневные ограничения',
+          kpi2: 'Повторные вскрытия',
+          subKpi2: 'Раскопки в одном радиусе (≤550 м)',
+          kpi3: 'Потери в пробках',
+          subKpi3: 'Оценка задержек по коридору',
+          kpi4: 'Экономия бюджета',
+          subKpi4: 'Асфальт, техника и время города',
+          mapTitle: 'Цифровая карта узлов и нагрузок',
+          pickOnMap: 'Точка на карте',
+          pickActive: 'Кликните по карте...',
+          mapDark: 'Тёмная',
+          mapStreet: 'Улицы',
+          legHigh: 'Высокий конфликт',
+          legMed: 'Умеренное сужение',
+          legOk: 'Синхронизировано / ночь',
+          mapHint: 'Нажмите на маркер для деталей',
+          tabChart: 'График нагрузки',
+          tabGantt: 'План-график (12 нед.)',
+          tabArch: 'Архитектура API',
+          queueTitle: 'Заявки ведомств на квартал',
+          queueSub: 'Фильтруйте службы или переводите работы в ночь',
+          auditTitle: 'Аудит конфликтов и решения AI',
+          bannerUncoord: 'Режим без координации: службы выходят разрозненно, возникают повторные раскопки.',
+          bannerAI: 'AI-диспетчер активен: близкие работы объединены в общие окна, трафик разгружен.',
+          conflictsLbl: 'Конфликтов',
+          syncedLbl: 'Синхронизация активна',
+          allAgencies: 'Все',
+          night: 'Ночь',
+          day: 'День',
+          syncedTag: 'Единое окно',
+          modalTitle: 'Новая заявка на работы',
+          formAgency: 'Ведомство / служба',
+          formLoc: 'Узел / улица в центре Баку',
+          formDesc: 'Описание работ',
+          formPlaceholder: 'Например: замена задвижки магистрали',
+          formStart: 'Старт (день 1–75)',
+          formDur: 'Срок (дн.)',
+          formLanes: 'Полос',
+          formNight: 'Разрешён перенос в ночное окно (00:00–06:00)',
+          cancel: 'Отмена',
+          submit: 'Добавить в расчёт',
+          arch1Title: '1. Сбор заявок (GIS / API)',
+          arch1Desc: 'Приём плановых и аварийных заявок от Azərsu, Azərişıq, AAYDA, Aztelekom в едином формате GeoJSON.',
+          arch2Title: '2. AI-оптимизатор окон',
+          arch2Desc: 'Кластеризация раскопок в радиусе 550 м, сдвиг в ночные окна 00:00–06:00 и расчёт объездов.',
+          arch3Title: '3. Интеграция с AYNA / mygov',
+          arch3Desc: 'Передача утверждённых перекрытий в цифровой двойник AYNA и уведомления жителям через mygov.',
+          chartBase: 'Без координации (база)',
+          chartAI: 'С AI-диспетчером',
+          exportToast: 'CSV-реестр синхронизированного графика скачан',
+          pickToast: 'Кликните в любую точку на карте Баку, чтобы поставить заявку'
+        },
+        az: {
+          pilot: 'Pilot: Bakı Mərkəzi',
+          corridor: 'Dəhliz: 28 May — Sahil m/s — Neftçilər pr. — Azneft meydanı',
+          modeUncoord: 'Hazırkı rejim',
+          modeAI: 'AI-dispetçer',
+          addBtn: 'Əlavə et',
+          exportBtn: 'CSV ixrac',
+          kpi1: 'Bağlanma günləri',
+          subKpi1: 'Gündüz zolaq məhdudiyyətləri',
+          kpi2: 'Təkrar qazıntılar',
+          subKpi2: 'Eyni radiusda işlər (≤550 m)',
+          kpi3: 'Tıxac itkiləri',
+          subKpi3: 'Dəhliz üzrə gecikmə qiyməti',
+          kpi4: 'Büdcə qənaəti',
+          subKpi4: 'Asfalt, texnika və şəhər vaxtı',
+          mapTitle: 'Qovşaqların və yüklənmənin rəqəmsal xəritəsi',
+          pickOnMap: 'Xəritədən seç',
+          pickActive: 'Xəritəyə klikləyin...',
+          mapDark: 'Tünd',
+          mapStreet: 'Küçələr',
+          legHigh: 'Yüksək konflikt',
+          legMed: 'Orta daralma',
+          legOk: 'Sinxron / gecə',
+          mapHint: 'Ətraflı məlumat üçün markerə klikləyin',
+          tabChart: 'Yüklənmə qrafiki',
+          tabGantt: 'Qant planı (12 həftə)',
+          tabArch: 'API Arxitekturası',
+          queueTitle: 'Qurumların rüblük sifarişləri',
+          queueSub: 'Qurumları filtrləyin və ya işləri gecə rejiminə keçirin',
+          auditTitle: 'Konflikt auditi və AI qərarları',
+          bannerUncoord: 'Koordinasiyasız rejim: qurumlar ayrı işləyir, təkrar asfalt qazıntıları yaranır.',
+          bannerAI: 'AI-dispetçer aktivdir: yaxın işlər bir pəncərəyə birləşdirildi, trafik azaldı.',
+          conflictsLbl: 'Konflikt',
+          syncedLbl: 'Sinxronizasiya aktivdir',
+          allAgencies: 'Hamısı',
+          night: 'Gecə',
+          day: 'Gündüz',
+          syncedTag: 'Vahid pəncərə',
+          modalTitle: 'Yeni iş sifarişi',
+          formAgency: 'Qurum / xidmət',
+          formLoc: 'Bakı mərkəzində qovşaq / küçə',
+          formDesc: 'İşlərin təsviri',
+          formPlaceholder: 'Məsələn: magistral xəttin təmiri',
+          formStart: 'Başlanğıc (1–75 gün)',
+          formDur: 'Müddət (gün)',
+          formLanes: 'Zolaq',
+          formNight: 'Gecə pəncərəsinə (00:00–06:00) keçidə icazə verilir',
+          cancel: 'Ləğv et',
+          submit: 'Hesablamaya əlavə et',
+          arch1Title: '1. Sifarişlərin toplanması',
+          arch1Desc: 'Azərsu, Azərişıq, AAYDA və Aztelekom sifarişlərinin vahid GeoJSON formatında qəbulu.',
+          arch2Title: '2. AI pəncərə optimizatoru',
+          arch2Desc: '550 m radiusda qazıntıların klasterləşdirilməsi, gecə rejiminə keçid və alternativ marşrutlar.',
+          arch3Title: '3. AYNA / mygov inteqrasiyası',
+          arch3Desc: 'Təsdiqlənmiş qrafikin AYNA rəqəmsal əkizinə və mygov bildirişlərinə ötürülməsi.',
+          chartBase: 'Koordinasiyasız (baza)',
+          chartAI: 'AI-dispetçer ilə',
+          exportToast: 'Sinxronizasiya edilmiş qrafik CSV formatında yükləndi',
+          pickToast: 'Sifariş əlavə etmək üçün Bakı xəritəsində istənilən nöqtəyə klikləyin'
+        },
+        en: {
+          pilot: 'Pilot: Central Baku',
+          corridor: 'Corridor: 28 May — Sahil Metro — Neftchilar Ave — Azneft Sq',
+          modeUncoord: 'As-Is',
+          modeAI: 'AI Dispatcher',
+          addBtn: 'Add Work',
+          exportBtn: 'Export CSV',
+          kpi1: 'Closure Days',
+          subKpi1: 'Unique daytime lane restrictions',
+          kpi2: 'Repeat Excavations',
+          subKpi2: 'Overlaps within ≤550 m radius',
+          kpi3: 'Traffic Delay',
+          subKpi3: 'Estimated corridor hours lost',
+          kpi4: 'Budget Savings',
+          subKpi4: 'Asphalt, mobilization & city time',
+          mapTitle: 'Digital Twin Node & Load Map',
+          pickOnMap: 'Pick on Map',
+          pickActive: 'Click anywhere on map...',
+          mapDark: 'Dark',
+          mapStreet: 'Streets',
+          legHigh: 'High conflict',
+          legMed: 'Moderate narrowing',
+          legOk: 'Synced / Night',
+          mapHint: 'Click any marker for details',
+          tabChart: 'Traffic Load Chart',
+          tabGantt: 'Gantt Timeline (12w)',
+          tabArch: 'API Architecture',
+          queueTitle: 'Quarterly Agency Work Queue',
+          queueSub: 'Filter agencies or shift works to night windows',
+          auditTitle: 'Conflict Audit & AI Decisions',
+          bannerUncoord: 'Uncoordinated mode: agencies dig sequentially, causing repeat asphalt cuts.',
+          bannerAI: 'AI Dispatcher active: nearby works merged into shared windows, congestion reduced.',
+          conflictsLbl: 'Conflicts',
+          syncedLbl: 'Sync Active',
+          allAgencies: 'All',
+          night: 'Night',
+          day: 'Day',
+          syncedTag: 'Shared Window',
+          modalTitle: 'New Infrastructure Work Request',
+          formAgency: 'Agency / Utility',
+          formLoc: 'Central Baku Node / Street',
+          formDesc: 'Work description',
+          formPlaceholder: 'e.g., Mainline valve replacement',
+          formStart: 'Start (day 1–75)',
+          formDur: 'Duration (d)',
+          formLanes: 'Lanes',
+          formNight: 'Eligible for night window (00:00–06:00)',
+          cancel: 'Cancel',
+          submit: 'Add to Simulation',
+          arch1Title: '1. Unified GeoJSON Intake',
+          arch1Desc: 'Ingests planned & emergency permits from Azərsu, Azərişıq, AAYDA, and Aztelekom.',
+          arch2Title: '2. AI Window Optimizer',
+          arch2Desc: 'Clusters digs within 550m, shifts to 00:00–06:00 windows, and computes detours.',
+          arch3Title: '3. AYNA & mygov Sync',
+          arch3Desc: 'Streams approved schedules to AYNA Digital Twin and citizen alerts via mygov.',
+          chartBase: 'Uncoordinated (Baseline)',
+          chartAI: 'With AI Dispatcher',
+          exportToast: 'Synced schedule CSV downloaded',
+          pickToast: 'Click anywhere on the Baku map to place a new work request'
+        }
+      };
+
       const PRESET_LOCATIONS = [
-        { name: 'ул. 28 Мая, 24', coords: [40.375482, 49.844964], corridor: '28_may' },
-        { name: 'Port Baku / пр. Нефтяников', coords: [40.374580, 49.862243], corridor: 'neftchilar' },
-        { name: 'м. Ичеришехер', coords: [40.366030, 49.831404], corridor: 'azneft' },
-        { name: 'ул. 28 Мая, 32', coords: [40.376018, 49.846572], corridor: '28_may' },
-        { name: 'м. Сахиль / ул. З. Алиевой', coords: [40.371739, 49.844539], corridor: 'sahil' }
+        { name: '28 May St, 24', coords: [40.375482, 49.844964], corridor: '28_may' },
+        { name: 'Port Baku / Neftchilar Ave', coords: [40.374580, 49.862243], corridor: 'neftchilar' },
+        { name: 'Icherisheher Metro', coords: [40.366030, 49.831404], corridor: 'azneft' },
+        { name: '28 May St, 32', coords: [40.376018, 49.846572], corridor: '28_may' },
+        { name: 'Sahil Metro / Z. Aliyeva St', coords: [40.371739, 49.844539], corridor: 'sahil' }
       ];
 
       const DEFAULT_JOBS = [
         {
-          id: 'job-1',
-          agency: 'Azərsu',
+          id: 'job-1', agency: 'Azərsu',
           title: 'Замена участка водопровода Д-400',
           street: 'ул. 28 Мая, 32',
-          coords: [40.376018, 49.846572],
-          corridor: '28_may',
-          startDay: 5,
-          duration: 10,
-          lanesClosed: 2,
-          nightEligible: true,
-          nightActive: false,
-          enabled: true,
-          trafficWeight: 1.35
+          coords: [40.376018, 49.846572], corridor: '28_may',
+          startDay: 5, duration: 10, lanesClosed: 2,
+          nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.35
         },
         {
-          id: 'job-2',
-          agency: 'AAYDA',
+          id: 'job-2', agency: 'AAYDA',
           title: 'Фрезеровка и укладка асфальта',
           street: 'ул. 28 Мая / м. Сахиль',
-          coords: [40.371739, 49.844539],
-          corridor: '28_may',
-          startDay: 24,
-          duration: 8,
-          lanesClosed: 2,
-          nightEligible: true,
-          nightActive: false,
-          enabled: true,
-          trafficWeight: 1.45
+          coords: [40.371739, 49.844539], corridor: '28_may',
+          startDay: 24, duration: 8, lanesClosed: 2,
+          nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.45
         },
         {
-          id: 'job-3',
-          agency: 'Azərişıq',
+          id: 'job-3', agency: 'Azərişıq',
           title: 'Прокладка резервного кабеля 10 кВ',
           street: 'ул. 28 Мая, 100 (узел 28 Мая)',
-          coords: [40.378450, 49.854540],
-          corridor: '28_may',
-          startDay: 14,
-          duration: 7,
-          lanesClosed: 1,
-          nightEligible: true,
-          nightActive: false,
-          enabled: true,
-          trafficWeight: 1.25
+          coords: [40.378450, 49.854540], corridor: '28_may',
+          startDay: 14, duration: 7, lanesClosed: 1,
+          nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.25
         },
         {
-          id: 'job-4',
-          agency: 'Azəristiliktəchizat',
+          id: 'job-4', agency: 'Azəristiliktəchizat',
           title: 'Ревизия теплотрассы перед сезоном',
           street: 'пр. Нефтяников / Парк Бульвар',
-          coords: [40.371284, 49.849577],
-          corridor: 'neftchilar',
-          startDay: 36,
-          duration: 9,
-          lanesClosed: 2,
-          nightEligible: true,
-          nightActive: false,
-          enabled: true,
-          trafficWeight: 1.5
+          coords: [40.371284, 49.849577], corridor: 'neftchilar',
+          startDay: 36, duration: 9, lanesClosed: 2,
+          nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.5
         },
         {
-          id: 'job-5',
-          agency: 'Aztelekom',
+          id: 'job-5', agency: 'Aztelekom',
           title: 'Вскрытие коллектора под оптику',
           street: 'пл. Азнефть (выезд на проспект)',
-          coords: [40.362510, 49.835423],
-          corridor: 'azneft',
-          startDay: 42,
-          duration: 6,
-          lanesClosed: 1,
-          nightEligible: true,
-          nightActive: false,
-          enabled: true,
-          trafficWeight: 1.4
+          coords: [40.362510, 49.835423], corridor: 'azneft',
+          startDay: 42, duration: 6, lanesClosed: 1,
+          nightEligible: true, nightActive: false, enabled: true, trafficWeight: 1.4
         }
       ];
 
       const CORRIDOR_PATHS = {
-        '28_may': [
-          [40.378450, 49.854540],
-          [40.376018, 49.846572],
-          [40.375482, 49.844964],
-          [40.371739, 49.844539]
-        ],
-        'neftchilar': [
-          [40.374580, 49.862243],
-          [40.371284, 49.849577],
-          [40.362510, 49.835423]
-        ],
-        'azneft': [
-          [40.366030, 49.831404],
-          [40.362510, 49.835423]
-        ]
+        '28_may': [[40.378450, 49.854540], [40.376018, 49.846572], [40.375482, 49.844964], [40.371739, 49.844539]],
+        'neftchilar': [[40.374580, 49.862243], [40.371284, 49.849577], [40.362510, 49.835423]],
+        'azneft': [[40.366030, 49.831404], [40.362510, 49.835423]]
       };
 
       const state = {
-        mode: 'uncoordinated', // 'uncoordinated' | 'ai_synced'
-        basemap: 'dark', // 'dark' | 'street'
+        lang: 'ru',
+        mode: 'uncoordinated',
+        basemap: 'dark',
+        activeTab: 'chart',
+        agencyFilter: 'ALL',
+        pickMode: false,
+        customCoords: null,
         selectedJobId: null,
         jobs: JSON.parse(JSON.stringify(DEFAULT_JOBS))
       };
 
-      // Map setup
       const map = L.map('map', { zoomControl: true }).setView([40.3728, 49.8465], 15);
       const darkTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}.jpg', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
+        attribution: 'Tiles &copy; Esri', maxZoom: 19
       });
       const streetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}.jpg', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
+        attribution: 'Tiles &copy; Esri', maxZoom: 19
       });
       darkTiles.addTo(map);
-
       const overlayLayer = L.layerGroup().addTo(map);
       let trafficChart = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
 
       function haversineMeters(c1, c2) {
         const R = 6371000;
@@ -422,7 +612,6 @@
 
       function computeSchedule(jobs, mode) {
         const active = jobs.filter((j) => j.enabled).map((j) => ({ ...j }));
-        const clusters = [];
         const audit = [];
 
         if (mode === 'uncoordinated') {
@@ -433,7 +622,6 @@
             j.mergedWith = null;
           });
         } else {
-          // AI synchronization: cluster spatially close jobs (<= 550m) into shared windows
           const assigned = new Set();
           active.forEach((j, idx) => {
             if (assigned.has(j.id)) return;
@@ -456,11 +644,10 @@
                 g.effectiveNight = g.nightEligible ? true : g.nightActive;
                 g.mergedWith = group.map((x) => x.agency).filter((a) => a !== g.agency);
               });
-              clusters.push(group);
               audit.push({
                 type: 'resolved',
-                title: `Единое окно: ${group.map((g) => g.agency).join(' + ')}`,
-                desc: `Работы на участке «${group[0].street}» объединены с ${anchorStart}-го дня (${syncedDur} дн.) в ночном режиме. Исключено повторное вскрытие асфальта.`
+                title: `${group.map((g) => g.agency).join(' + ')}`,
+                desc: `${group[0].street} — ${anchorStart}..${anchorStart + syncedDur} d. (00:00–06:00)`
               });
             } else {
               j.effectiveStart = j.startDay;
@@ -470,38 +657,33 @@
               if (j.nightEligible) {
                 audit.push({
                   type: 'night',
-                  title: `Ночное окно: ${j.agency} (${j.street})`,
-                  desc: `Перенос работ на 00:00–06:00 снизил дневную нагрузку на перекрёсток на 65%.`
+                  title: `${j.agency} (${j.street})`,
+                  desc: `00:00–06:00 (-65% daytime traffic impact)`
                 });
               }
             }
           });
         }
 
-        // Detect conflicts for uncoordinated mode (or unmerged pairs)
         let repeatExcavations = 0;
         for (let i = 0; i < active.length; i++) {
           for (let k = i + 1; k < active.length; k++) {
             const a = active[i];
             const b = active[k];
             const dist = haversineMeters(a.coords, b.coords);
-            if (dist <= 550) {
-              const gap = Math.abs(a.effectiveStart - b.effectiveStart);
-              if (gap > 2) {
-                repeatExcavations++;
-                if (mode === 'uncoordinated') {
-                  audit.push({
-                    type: 'conflict',
-                    title: `Повторная раскопка: ${a.agency} и ${b.agency}`,
-                    desc: `Участки в ${Math.round(dist)} м друг от друга вскрываются с разрывом в ${gap} дн. Двойные затраты на асфальт и перекрытие.`
-                  });
-                }
+            if (dist <= 550 && Math.abs(a.effectiveStart - b.effectiveStart) > 2) {
+              repeatExcavations++;
+              if (mode === 'uncoordinated') {
+                audit.push({
+                  type: 'conflict',
+                  title: `${a.agency} × ${b.agency}`,
+                  desc: `${Math.round(dist)} m apart, gap ${Math.abs(a.effectiveStart - b.effectiveStart)} d.`
+                });
               }
             }
           }
         }
 
-        // Daily load calculation across 84 days (12 weeks)
         const dailyDaytimeDays = new Set();
         const weeklyLoad = new Array(12).fill(0);
         let totalDriverDelayK = 0;
@@ -512,12 +694,10 @@
             if (day >= j.effectiveStart && day < j.effectiveStart + j.effectiveDuration) {
               const nightFactor = j.effectiveNight ? 0.32 : 1.0;
               if (!j.effectiveNight) dailyDaytimeDays.add(day);
-              const impact = j.lanesClosed * j.trafficWeight * nightFactor * (j.mergedWith ? 0.72 : 1.0);
-              dayImpact += impact;
+              dayImpact += j.lanesClosed * j.trafficWeight * nightFactor * (j.mergedWith ? 0.72 : 1.0);
             }
           });
-          const weekIdx = Math.min(11, Math.floor((day - 1) / 7));
-          weeklyLoad[weekIdx] += dayImpact * 6.5;
+          weeklyLoad[Math.min(11, Math.floor((day - 1) / 7))] += dayImpact * 6.5;
           totalDriverDelayK += dayImpact * 1.45;
         }
 
@@ -531,37 +711,94 @@
         };
       }
 
-      function formatAZN(num) {
-        if (num >= 1000) {
-          return `${Math.round(num / 1000)} тыс. AZN`;
-        }
-        return `${num} AZN`;
+      function applyLanguage() {
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        document.getElementById('badgePilot').textContent = t.pilot;
+        document.getElementById('subtitleCorridor').textContent = t.corridor;
+        document.getElementById('btnModeUncoord').textContent = t.modeUncoord;
+        document.getElementById('btnModeAI').textContent = t.modeAI;
+        document.getElementById('lblAddBtn').textContent = t.addBtn;
+        document.getElementById('lblExportBtn').textContent = t.exportBtn;
+        document.getElementById('lblKpi1').textContent = t.kpi1;
+        document.getElementById('subKpi1').textContent = t.subKpi1;
+        document.getElementById('lblKpi2').textContent = t.kpi2;
+        document.getElementById('subKpi2').textContent = t.subKpi2;
+        document.getElementById('lblKpi3').textContent = t.kpi3;
+        document.getElementById('subKpi3').textContent = t.subKpi3;
+        document.getElementById('lblKpi4').textContent = t.kpi4;
+        document.getElementById('subKpi4').textContent = t.subKpi4;
+        document.getElementById('lblMapTitle').textContent = t.mapTitle;
+        document.getElementById('lblPickOnMap').textContent = state.pickMode ? t.pickActive : t.pickOnMap;
+        document.getElementById('btnMapDark').textContent = t.mapDark;
+        document.getElementById('btnMapStreet').textContent = t.mapStreet;
+        document.getElementById('lblLegHigh').textContent = t.legHigh;
+        document.getElementById('lblLegMed').textContent = t.legMed;
+        document.getElementById('lblLegOk').textContent = t.legOk;
+        document.getElementById('lblMapHint').textContent = t.mapHint;
+        document.getElementById('tabChart').textContent = t.tabChart;
+        document.getElementById('tabGantt').textContent = t.tabGantt;
+        document.getElementById('tabArch').textContent = t.tabArch;
+        document.getElementById('lblQueueTitle').textContent = t.queueTitle;
+        document.getElementById('lblQueueSub').textContent = t.queueSub;
+        document.getElementById('lblAuditTitle').textContent = t.auditTitle;
+        document.getElementById('lblModalTitle').textContent = t.modalTitle;
+        document.getElementById('lblFormAgency').textContent = t.formAgency;
+        document.getElementById('lblFormLoc').textContent = t.formLoc;
+        document.getElementById('lblFormDesc').textContent = t.formDesc;
+        document.getElementById('inputTitle').placeholder = t.formPlaceholder;
+        document.getElementById('lblFormStart').textContent = t.formStart;
+        document.getElementById('lblFormDur').textContent = t.formDur;
+        document.getElementById('lblFormLanes').textContent = t.formLanes;
+        document.getElementById('lblFormNight').textContent = t.formNight;
+        document.getElementById('btnCancelModal').textContent = t.cancel;
+        document.getElementById('btnSubmitModal').textContent = t.submit;
+        document.getElementById('arch1Title').textContent = t.arch1Title;
+        document.getElementById('arch1Desc').textContent = t.arch1Desc;
+        document.getElementById('arch2Title').textContent = t.arch2Title;
+        document.getElementById('arch2Desc').textContent = t.arch2Desc;
+        document.getElementById('arch3Title').textContent = t.arch3Title;
+        document.getElementById('arch3Desc').textContent = t.arch3Desc;
+
+        document.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.className = btn.getAttribute('data-lang') === state.lang
+            ? 'rounded-lg bg-cyan-600 px-2 py-1 text-white transition'
+            : 'rounded-lg px-2 py-1 text-slate-400 hover:text-white transition';
+        });
       }
 
       function render() {
+        applyLanguage();
+        const t = I18N[state.lang];
         const baseline = computeSchedule(state.jobs, 'uncoordinated');
         const current = computeSchedule(state.jobs, state.mode);
 
-        // Mode buttons
-        const btnUncoord = document.getElementById('btnModeUncoord');
-        const btnAI = document.getElementById('btnModeAI');
-        if (state.mode === 'uncoordinated') {
-          btnUncoord.className = 'rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
-          btnAI.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
-        } else {
-          btnUncoord.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
-          btnAI.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
-        }
+        document.getElementById('btnModeUncoord').className = state.mode === 'uncoordinated'
+          ? 'rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm'
+          : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
+        document.getElementById('btnModeAI').className = state.mode === 'ai_synced'
+          ? 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm'
+          : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
 
-        // Basemap buttons
-        const btnDark = document.getElementById('btnMapDark');
-        const btnStreet = document.getElementById('btnMapStreet');
-        btnDark.className = state.basemap === 'dark'
+        document.getElementById('btnMapDark').className = state.basemap === 'dark'
           ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white'
           : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
-        btnStreet.className = state.basemap === 'street'
+        document.getElementById('btnMapStreet').className = state.basemap === 'street'
           ? 'rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white'
           : 'rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
+
+        // Tabs styling
+        ['chart', 'gantt', 'arch'].forEach((name) => {
+          const btn = document.getElementById(`tab${name.charAt(0).toUpperCase() + name.slice(1)}`);
+          const panel = document.getElementById(`panel${name.charAt(0).toUpperCase() + name.slice(1)}`);
+          if (state.activeTab === name) {
+            btn.className = 'rounded-lg bg-slate-800 px-3 py-1.5 text-white transition';
+            panel.classList.remove('hidden');
+          } else {
+            btn.className = 'rounded-lg px-3 py-1.5 text-slate-400 hover:text-white transition';
+            panel.classList.add('hidden');
+          }
+        });
 
         // Banner
         const banner = document.getElementById('statusBanner');
@@ -571,15 +808,15 @@
         if (state.mode === 'uncoordinated') {
           banner.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm';
           dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500 animate-pulse';
-          statusText.textContent = 'Режим без координации: службы выходят на участки разрозненно, возникают повторные раскопки.';
+          statusText.textContent = t.bannerUncoord;
           statusBadge.className = 'rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300';
-          statusBadge.textContent = `Конфликтов: ${current.repeatExcavations}`;
+          statusBadge.textContent = `${t.conflictsLbl}: ${current.repeatExcavations}`;
         } else {
           banner.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm';
           dot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400';
-          statusText.textContent = 'AI-диспетчер активен: близкие работы объединены в общие окна, трафик разгружен.';
+          statusText.textContent = t.bannerAI;
           statusBadge.className = 'rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300';
-          statusBadge.textContent = 'Синхронизация включена';
+          statusBadge.textContent = t.syncedLbl;
         }
 
         // KPIs
@@ -587,7 +824,7 @@
         const savedHoursK = Math.max(0, baseline.delayHoursK - current.delayHoursK);
         const savingsAZN = savedRepeats * 65000 + savedHoursK * 1800;
 
-        document.getElementById('kpiClosureDays').textContent = `${current.closureDays} дн.`;
+        document.getElementById('kpiClosureDays').textContent = `${current.closureDays}`;
         const closureDiff = baseline.closureDays > 0 ? Math.round(((current.closureDays - baseline.closureDays) / baseline.closureDays) * 100) : 0;
         const kpiClosureDelta = document.getElementById('kpiClosureDelta');
         kpiClosureDelta.textContent = state.mode === 'ai_synced' && closureDiff < 0 ? `${closureDiff}%` : '';
@@ -595,21 +832,32 @@
 
         document.getElementById('kpiRepeats').textContent = `${current.repeatExcavations}`;
         const kpiRepeatsDelta = document.getElementById('kpiRepeatsDelta');
-        kpiRepeatsDelta.textContent = state.mode === 'ai_synced' && savedRepeats > 0 ? `(-${savedRepeats} убрано)` : '';
+        kpiRepeatsDelta.textContent = state.mode === 'ai_synced' && savedRepeats > 0 ? `(-${savedRepeats})` : '';
         kpiRepeatsDelta.className = 'text-xs font-semibold text-emerald-400';
 
-        document.getElementById('kpiDelayHours').textContent = `${current.delayHoursK} тыс. ч`;
+        document.getElementById('kpiDelayHours').textContent = `${current.delayHoursK}k h`;
         const delayDiff = baseline.delayHoursK > 0 ? Math.round(((current.delayHoursK - baseline.delayHoursK) / baseline.delayHoursK) * 100) : 0;
         const kpiDelayDelta = document.getElementById('kpiDelayDelta');
         kpiDelayDelta.textContent = state.mode === 'ai_synced' && delayDiff < 0 ? `${delayDiff}%` : '';
         kpiDelayDelta.className = 'text-xs font-semibold text-emerald-400';
 
-        document.getElementById('kpiSavings').textContent = state.mode === 'ai_synced' ? formatAZN(savingsAZN) : '0 AZN';
+        document.getElementById('kpiSavings').textContent = state.mode === 'ai_synced'
+          ? (savingsAZN >= 1000 ? `${Math.round(savingsAZN / 1000)}k AZN` : `${savingsAZN} AZN`)
+          : '0 AZN';
 
-        // Active count
-        document.getElementById('activeJobsCount').textContent = `${current.jobs.length} из ${state.jobs.length} акт.`;
+        document.getElementById('activeJobsCount').textContent = `${current.jobs.length}/${state.jobs.length}`;
 
-        // Render Map Overlays
+        // Agency filter chips
+        const agencies = ['ALL', ...new Set(state.jobs.map((j) => j.agency))];
+        document.getElementById('agencyFilters').innerHTML = agencies.map((ag) => `
+          <button type="button" data-filter-agency="${ag}" class="rounded-lg border px-2 py-1 font-medium transition ${
+            state.agencyFilter === ag
+              ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200'
+              : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+          }">${ag === 'ALL' ? t.allAgencies : ag}</button>
+        `).join('');
+
+        // Map overlays
         overlayLayer.clearLayers();
         Object.entries(CORRIDOR_PATHS).forEach(([key, pts]) => {
           const corridorJobs = current.jobs.filter((j) => j.corridor === key);
@@ -642,15 +890,13 @@
             fillColor: markerColor,
             fillOpacity: 0.95
           }).addTo(overlayLayer);
-
           marker.bindPopup(`
-            <div style="font-family: Inter, sans-serif; min-width: 190px; color: #0f172a;">
-              <div style="font-weight: 700; font-size: 13px; margin-bottom: 2px;">${j.agency}</div>
-              <div style="font-size: 12px; margin-bottom: 4px;">${j.title}</div>
+            <div style="font-family: Inter, sans-serif; min-width: 185px; color: #0f172a;">
+              <div style="font-weight: 700; font-size: 13px;">${j.agency}</div>
+              <div style="font-size: 12px; margin: 2px 0;">${j.title}</div>
               <div style="font-size: 11px; color: #475569;">${j.street}</div>
               <div style="font-size: 11px; margin-top: 6px; padding-top: 4px; border-top: 1px solid #e2e8f0;">
-                День старта: <b>${j.effectiveStart}</b> &bull; Срок: <b>${j.effectiveDuration} дн.</b><br/>
-                Режим: <b>${j.effectiveNight ? 'Ночное окно' : 'Дневной'}</b>
+                Day ${j.effectiveStart} &bull; ${j.effectiveDuration} d. &bull; <b>${j.effectiveNight ? t.night : t.day}</b>
               </div>
             </div>
           `);
@@ -660,16 +906,20 @@
           });
         });
 
-        // Render Jobs List & Audit
         renderJobsList(current.jobs);
+        renderGantt(current.jobs);
         renderAuditList(current.audit);
         renderChart(baseline.weeklyLoad, current.weeklyLoad);
       }
 
       function renderJobsList(computedJobs) {
+        const t = I18N[state.lang];
         const mapById = new Map(computedJobs.map((j) => [j.id, j]));
-        const container = document.getElementById('jobsList');
-        container.innerHTML = state.jobs.map((raw) => {
+        const visibleJobs = state.agencyFilter === 'ALL'
+          ? state.jobs
+          : state.jobs.filter((j) => j.agency === state.agencyFilter);
+
+        document.getElementById('jobsList').innerHTML = visibleJobs.map((raw) => {
           const comp = mapById.get(raw.id);
           const isSelected = state.selectedJobId === raw.id;
           const nightOn = comp ? comp.effectiveNight : raw.nightActive;
@@ -683,24 +933,39 @@
             }">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-2.5">
-                  <input type="checkbox" data-toggle-job="${raw.id}" ${raw.enabled ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500 cursor-pointer" />
+                  <input type="checkbox" data-toggle-job="${raw.id}" ${raw.enabled ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-500 cursor-pointer" />
                   <div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="text-xs font-bold text-white">${raw.agency}</span>
-                      <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${raw.lanesClosed} пол.</span>
-                      ${comp && comp.mergedWith ? `<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">Синхронизировано</span>` : ''}
+                      <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${raw.lanesClosed}L</span>
+                      ${comp && comp.mergedWith ? `<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">${t.syncedTag}</span>` : ''}
                     </div>
                     <p class="mt-0.5 text-xs text-slate-300">${raw.title}</p>
-                    <p class="mt-0.5 text-[11px] text-slate-500">${raw.street} &bull; День ${startDay} (${dur} дн.)</p>
+                    <p class="mt-0.5 text-[11px] text-slate-500">${raw.street} &bull; D${startDay} (${dur}d)</p>
                   </div>
                 </div>
                 <button type="button" data-toggle-night="${raw.id}" class="shrink-0 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
-                  nightOn
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                    : 'border-slate-700 bg-slate-800 text-slate-400 hover:text-white'
+                  nightOn ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 bg-slate-800 text-slate-400 hover:text-white'
                 }">
-                  ${nightOn ? 'Ночь' : 'День'}
+                  ${nightOn ? t.night : t.day}
                 </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderGantt(computedJobs) {
+        const container = document.getElementById('ganttRows');
+        container.innerHTML = computedJobs.map((j) => {
+          const leftPct = Math.min(92, Math.max(0, ((j.effectiveStart - 1) / 84) * 100));
+          const widthPct = Math.max(5, Math.min(100 - leftPct, (j.effectiveDuration / 84) * 100));
+          const barColor = state.mode === 'ai_synced' ? 'bg-emerald-500' : (j.lanesClosed >= 2 ? 'bg-rose-500' : 'bg-amber-400');
+          return `
+            <div class="flex items-center gap-2 text-[11px]">
+              <div class="w-28 shrink-0 truncate font-medium text-slate-300">${j.agency}</div>
+              <div class="relative h-5 flex-1 rounded-md bg-slate-950 border border-slate-800">
+                <div class="absolute top-0.5 bottom-0.5 rounded ${barColor} opacity-90 transition-all" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
               </div>
             </div>
           `;
@@ -710,7 +975,7 @@
       function renderAuditList(auditItems) {
         const container = document.getElementById('auditList');
         if (auditItems.length === 0) {
-          container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-400">Активных конфликтов между выбранными работами не обнаружено.</div>';
+          container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-400">—</div>';
           return;
         }
         container.innerHTML = auditItems.map((item) => {
@@ -729,9 +994,12 @@
       }
 
       function renderChart(baselineData, currentData) {
-        const labels = Array.from({ length: 12 }, (_, i) => `Нед. ${i + 1}`);
+        const t = I18N[state.lang];
+        const labels = Array.from({ length: 12 }, (_, i) => `W${i + 1}`);
         const ctx = document.getElementById('trafficChart').getContext('2d');
         if (trafficChart) {
+          trafficChart.data.datasets[0].label = t.chartBase;
+          trafficChart.data.datasets[1].label = t.chartAI;
           trafficChart.data.datasets[0].data = baselineData;
           trafficChart.data.datasets[1].data = state.mode === 'ai_synced' ? currentData : baselineData.map(() => null);
           trafficChart.update();
@@ -743,7 +1011,7 @@
             labels,
             datasets: [
               {
-                label: 'Без координации (база)',
+                label: t.chartBase,
                 data: baselineData,
                 borderColor: '#f43f5e',
                 backgroundColor: 'rgba(244, 63, 94, 0.12)',
@@ -752,7 +1020,7 @@
                 fill: true
               },
               {
-                label: 'С AI-диспетчером',
+                label: t.chartAI,
                 data: state.mode === 'ai_synced' ? currentData : baselineData.map(() => null),
                 borderColor: '#10b981',
                 backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -765,81 +1033,101 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } }
-              }
-            },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } } } },
             scales: {
-              x: {
-                grid: { color: 'rgba(51, 65, 85, 0.35)' },
-                ticks: { color: '#94a3b8', font: { size: 10 } }
-              },
-              y: {
-                beginAtZero: true,
-                grid: { color: 'rgba(51, 65, 85, 0.35)' },
-                ticks: { color: '#94a3b8', font: { size: 10 } }
-              }
+              x: { grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { beginAtZero: true, grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
             }
           }
         });
       }
 
-      // Event Listeners
-      document.getElementById('btnModeUncoord').addEventListener('click', () => {
-        state.mode = 'uncoordinated';
-        render();
+      // Listeners
+      document.querySelectorAll('[data-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.getAttribute('data-lang');
+          render();
+        });
       });
-      document.getElementById('btnModeAI').addEventListener('click', () => {
-        state.mode = 'ai_synced';
+
+      document.getElementById('btnModeUncoord').addEventListener('click', () => { state.mode = 'uncoordinated'; render(); });
+      document.getElementById('btnModeAI').addEventListener('click', () => { state.mode = 'ai_synced'; render(); });
+      document.getElementById('tabChart').addEventListener('click', () => { state.activeTab = 'chart'; render(); });
+      document.getElementById('tabGantt').addEventListener('click', () => { state.activeTab = 'gantt'; render(); });
+      document.getElementById('tabArch').addEventListener('click', () => { state.activeTab = 'arch'; render(); });
+
+      document.getElementById('btnMapDark').addEventListener('click', () => {
+        if (state.basemap !== 'dark') { map.removeLayer(streetTiles); darkTiles.addTo(map); state.basemap = 'dark'; render(); }
+      });
+      document.getElementById('btnMapStreet').addEventListener('click', () => {
+        if (state.basemap !== 'street') { map.removeLayer(darkTiles); streetTiles.addTo(map); state.basemap = 'street'; render(); }
+      });
+
+      document.getElementById('btnPickOnMap').addEventListener('click', () => {
+        state.pickMode = !state.pickMode;
+        if (state.pickMode) showToast(I18N[state.lang].pickToast);
         render();
       });
 
-      document.getElementById('btnMapDark').addEventListener('click', () => {
-        if (state.basemap !== 'dark') {
-          map.removeLayer(streetTiles);
-          darkTiles.addTo(map);
-          state.basemap = 'dark';
-          render();
-        }
+      map.on('click', (e) => {
+        if (!state.pickMode) return;
+        state.customCoords = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+        state.pickMode = false;
+        document.getElementById('inputLocation').value = 'custom';
+        const disp = document.getElementById('customCoordsDisplay');
+        disp.textContent = `${state.customCoords[0]}, ${state.customCoords[1]}`;
+        disp.classList.remove('hidden');
+        openModal();
+        render();
       });
-      document.getElementById('btnMapStreet').addEventListener('click', () => {
-        if (state.basemap !== 'street') {
-          map.removeLayer(darkTiles);
-          streetTiles.addTo(map);
-          state.basemap = 'street';
-          render();
-        }
+
+      document.getElementById('btnExportCSV').addEventListener('click', () => {
+        const comp = computeSchedule(state.jobs, state.mode);
+        const rows = [['ID', 'Agency', 'Title', 'Location', 'StartDay', 'Duration', 'Mode', 'LanesClosed']];
+        comp.jobs.forEach((j) => {
+          rows.push([j.id, j.agency, `"${j.title.replace(/"/g, '""')}"`, `"${j.street}"`, j.effectiveStart, j.effectiveDuration, j.effectiveNight ? 'Night' : 'Day', j.lanesClosed]);
+        });
+        const csv = rows.map((r) => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `baku_urbantwin_${state.mode}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(I18N[state.lang].exportToast);
       });
 
       document.getElementById('btnReset').addEventListener('click', () => {
         state.jobs = JSON.parse(JSON.stringify(DEFAULT_JOBS));
         state.selectedJobId = null;
+        state.agencyFilter = 'ALL';
         render();
       });
 
-      // Delegated events for jobs list
+      document.getElementById('agencyFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-agency]');
+        if (btn) {
+          state.agencyFilter = btn.getAttribute('data-filter-agency');
+          render();
+        }
+      });
+
       document.getElementById('jobsList').addEventListener('click', (e) => {
         const toggleChk = e.target.closest('[data-toggle-job]');
         if (toggleChk) {
           e.stopPropagation();
-          const id = toggleChk.getAttribute('data-toggle-job');
-          const job = state.jobs.find((j) => j.id === id);
-          if (job) {
-            job.enabled = toggleChk.checked;
-            render();
-          }
+          const job = state.jobs.find((j) => j.id === toggleChk.getAttribute('data-toggle-job'));
+          if (job) { job.enabled = toggleChk.checked; render(); }
           return;
         }
         const nightBtn = e.target.closest('[data-toggle-night]');
         if (nightBtn) {
           e.stopPropagation();
-          const id = nightBtn.getAttribute('data-toggle-night');
-          const job = state.jobs.find((j) => j.id === id);
-          if (job) {
-            job.nightActive = !job.nightActive;
-            render();
-          }
+          const job = state.jobs.find((j) => j.id === nightBtn.getAttribute('data-toggle-night'));
+          if (job) { job.nightActive = !job.nightActive; render(); }
           return;
         }
         const card = e.target.closest('[data-job-card]');
@@ -847,41 +1135,42 @@
           const id = card.getAttribute('data-job-card');
           state.selectedJobId = id;
           const job = state.jobs.find((j) => j.id === id);
-          if (job) {
-            map.panTo(job.coords, { animate: true });
-          }
+          if (job) map.panTo(job.coords, { animate: true });
           render();
         }
       });
 
-      // Modal logic
       const modal = document.getElementById('modalOverlay');
-      function openModal() {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-      function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
       document.getElementById('btnOpenModal').addEventListener('click', openModal);
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
       document.getElementById('btnCancelModal').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
       document.getElementById('addJobForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const locIdx = parseInt(document.getElementById('inputLocation').value, 10) || 0;
-        const loc = PRESET_LOCATIONS[locIdx];
+        const locVal = document.getElementById('inputLocation').value;
+        let coords = PRESET_LOCATIONS[0].coords;
+        let street = PRESET_LOCATIONS[0].name;
+        let corridor = PRESET_LOCATIONS[0].corridor;
+        if (locVal === 'custom' && state.customCoords) {
+          coords = state.customCoords;
+          street = `Baku (${coords[0].toFixed(4)}, ${coords[1].toFixed(4)})`;
+          corridor = '28_may';
+        } else {
+          const loc = PRESET_LOCATIONS[parseInt(locVal, 10) || 0];
+          coords = loc.coords;
+          street = loc.name;
+          corridor = loc.corridor;
+        }
         const newJob = {
           id: `job-${Date.now()}`,
           agency: document.getElementById('inputAgency').value,
           title: document.getElementById('inputTitle').value.trim() || 'Плановые работы',
-          street: loc.name,
-          coords: loc.coords,
-          corridor: loc.corridor,
+          street,
+          coords,
+          corridor,
           startDay: Math.max(1, Math.min(75, parseInt(document.getElementById('inputStartDay').value, 10) || 20)),
           duration: Math.max(2, Math.min(15, parseInt(document.getElementById('inputDuration').value, 10) || 6)),
           lanesClosed: parseInt(document.getElementById('inputLanes').value, 10) || 1,
@@ -898,9 +1187,7 @@
         render();
       });
 
-      if (window.lucide) {
-        lucide.createIcons();
-      }
+      if (window.lucide) lucide.createIcons();
       render();
     })();
   </script>
